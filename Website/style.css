@@ -30,12 +30,12 @@ p{text-wrap:pretty}
 /* Hero */
 .hero{position:relative;min-height:clamp(680px,100svh,1150px);display:grid;grid-template-rows:auto 1fr auto;padding:clamp(110px,15svh,170px) var(--edge) clamp(28px,5svh,56px);overflow:clip;isolation:isolate;
  background:radial-gradient(90% 60% at 50% 62%,#0b4b4d 0,rgba(11,75,77,0) 70%),radial-gradient(60% 50% at 92% 0,#0a3b45 0,rgba(10,59,69,0) 75%),linear-gradient(#04191b,#052224 60%,#04191b)}
-.hero-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px 64px;flex-wrap:wrap}
+.hero-head{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:40px 64px;flex-wrap:wrap}
 h1{font-size:clamp(2.7rem,6.6vw,6rem);line-height:.98}
 .hero-side{max-width:25rem;padding-bottom:.6rem}
 .hero-side p{color:#c6e2dd;font-size:1.15rem}
 .gets{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
-.wave{position:relative;margin:0 calc(var(--edge)*-1);min-height:230px}
+.wave{position:relative;pointer-events:none;margin:0 calc(var(--edge)*-1);min-height:230px}
 .wave canvas{position:absolute;inset:-90px 0;width:100%;height:calc(100% + 180px)}
 .spoken{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px}
 .line{display:flex;gap:clamp(14px,2vw,30px);align-items:baseline;min-height:2.6em;font-size:clamp(1.5rem,3.1vw,2.9rem);line-height:1.22;font-weight:500;letter-spacing:-.025em}
