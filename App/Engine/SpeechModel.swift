@@ -53,29 +53,37 @@ enum SpeechModel: String, CaseIterable, Identifiable, Codable, Sendable {
         var folder: String
         /// Top-level files or folders to fetch.
         var items: Set<String>
+        /// SHA-256 of every file's path, size and checksum, so the server can't substitute anything.
+        var fingerprint: String
     }
 
     var sources: [Source] {
         let parakeet: Set = ["Preprocessor.mlmodelc", "Encoder.mlmodelc", "Decoder.mlmodelc", "JointDecisionv3.mlmodelc", "parakeet_vocab.json"]
         switch self {
         case .ultra:
-            return [Source(repository: "FluidInference/parakeet-ultra-coreml", revision: "95eaa59a39d4394f047a4dc5cce480388a60d1b6", folder: "", items: parakeet)]
+            return [Source(repository: "FluidInference/parakeet-ultra-coreml", revision: "95eaa59a39d4394f047a4dc5cce480388a60d1b6", folder: "", items: parakeet,
+                       fingerprint: "473e8a8ddbc1e593f65661e42b686621239443a1d023076ad434b8bf9ae16fea")]
         case .bark:
             // Converted from Bark's CC BY 4.0 release (October 2026). Later upstream versions are
             // CC BY-NC, so don't move this revision without checking the license.
-            return [Source(repository: "FluidInference/bark-3.0-coreml", revision: "73b0c0da665d29ea0332e9f0d32da8e26a4cdb38", folder: "bark-3.0", items: parakeet.union(["NOTICE"]))]
+            return [Source(repository: "FluidInference/bark-3.0-coreml", revision: "73b0c0da665d29ea0332e9f0d32da8e26a4cdb38", folder: "bark-3.0", items: parakeet.union(["NOTICE"]),
+                       fingerprint: "b648de98cd89063af619ae19988d35d9eb4c1d7407c565cde5ffdde553752499")]
         case .whisper where Self.usesSmallWhisper:
             return [
                 Source(repository: "argmaxinc/whisperkit-coreml", revision: "0f63a7800b00dd0226abd051b906c246e1907482", folder: "openai_whisper-small_216MB",
-                       items: ["AudioEncoder.mlmodelc", "MelSpectrogram.mlmodelc", "TextDecoder.mlmodelc", "config.json", "generation_config.json"]),
-                Source(repository: "openai/whisper-small", revision: "973afd24965f72e36ca33b3055d56a652f456b4d", folder: "", items: ["tokenizer.json", "tokenizer_config.json"]),
+                       items: ["AudioEncoder.mlmodelc", "MelSpectrogram.mlmodelc", "TextDecoder.mlmodelc", "config.json", "generation_config.json"],
+                       fingerprint: "48ae824ec260e4de0dda930d00fa907b86dc054a72ff0bf7096f42a5912e541e"),
+                Source(repository: "openai/whisper-small", revision: "973afd24965f72e36ca33b3055d56a652f456b4d", folder: "", items: ["tokenizer.json", "tokenizer_config.json"],
+                       fingerprint: "b214f792ca3ccd81de8ddcbb7a6521da9cf1dfbca60229acde0f34dee2d05aab"),
             ]
         case .whisper:
             return [
                 Source(repository: "argmaxinc/whisperkit-coreml", revision: "0f63a7800b00dd0226abd051b906c246e1907482", folder: "openai_whisper-large-v3-v20240930_626MB",
-                       items: ["AudioEncoder.mlmodelc", "MelSpectrogram.mlmodelc", "TextDecoder.mlmodelc", "config.json", "generation_config.json"]),
+                       items: ["AudioEncoder.mlmodelc", "MelSpectrogram.mlmodelc", "TextDecoder.mlmodelc", "config.json", "generation_config.json"],
+                       fingerprint: "fe4f3f22427ea6db2fa0da675c76a7cf3bfad70fe9e9b11d91240a181b72677d"),
                 Source(repository: "openai/whisper-large-v3", revision: "06f233fe06e710322aca913c1bc4249a0d71fce1", folder: "",
-                       items: ["tokenizer.json", "tokenizer_config.json"]),
+                       items: ["tokenizer.json", "tokenizer_config.json"],
+                       fingerprint: "294b4607c25e43f7e227596a3ce4ec52c2c8dde39f4f0a2c46b2002ba33a6238"),
             ]
         }
     }

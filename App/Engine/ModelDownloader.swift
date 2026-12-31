@@ -18,10 +18,10 @@ enum ModelDownloadError: LocalizedError {
 struct ModelDownloader: Sendable {
     private struct Entry: Decodable {
         struct LFS: Decodable { var oid: String }
-        var type: String, path: String, size: Int64
+        var type: String, path: String, size: Int64, oid: String
         var lfs: LFS?
     }
-    private struct Item { var url: URL, path: String, size: Int64, sha256: String? }
+    private struct Item { var url: URL, path: String, size: Int64, checksum: String, isLarge: Bool }
 
     static func download(_ model: SpeechModel, to destination: URL, progress: @escaping @Sendable (Double) -> Void) async throws {
         let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Downloading a speech model")
@@ -32,14 +32,15 @@ struct ModelDownloader: Sendable {
             let list = URL(string: "https://huggingface.co/api/models/\(source.repository)/tree/\(source.revision)\(folder)?recursive=true")!
             let (data, response) = try await URLSession.shared.data(from: list)
             try check(response)
+            var found: [Item] = []
             for entry in try JSONDecoder().decode([Entry].self, from: data) where entry.type == "file" {
                 let path = source.folder.isEmpty ? entry.path : String(entry.path.dropFirst(source.folder.count + 1))
                 guard source.items.contains(String(path.prefix { $0 != "/" })) else { continue }
                 let url = URL(string: "https://huggingface.co/\(source.repository)/resolve/\(source.revision)/\(entry.path)")!
-                items.append(Item(url: url, path: path, size: entry.size, sha256: entry.lfs?.oid))
+                found.append(Item(url: url, path: path, size: entry.size, checksum: entry.lfs?.oid ?? entry.oid, isLarge: entry.lfs != nil))
             }
-            let found = Set(items.map { String($0.path.prefix { $0 != "/" }) })
-            guard source.items.isSubset(of: found) else { throw ModelDownloadError.damaged }
+            guard fingerprint(found) == source.fingerprint else { throw ModelDownloadError.damaged }
+            items += found
         }
 
         let files = FileManager.default
@@ -57,7 +58,7 @@ struct ModelDownloader: Sendable {
         var done: Int64 = 0
         for item in items {
             try Task.checkCancellation()
-            let target = staging.appending(path: item.path)
+            guard let target = staging.appending(safePath: item.path) else { throw ModelDownloadError.damaged }
             // Files finished before an interruption are kept, so a retry resumes from there.
             if (try? files.attributesOfItem(atPath: target.path)[.size] as? Int64) != item.size {
                 let base = done
@@ -83,14 +84,22 @@ struct ModelDownloader: Sendable {
     private static func verify(_ file: URL, _ item: Item) throws {
         let handle = try FileHandle(forReadingFrom: file)
         defer { try? handle.close() }
-        var hash = SHA256(), size: Int64 = 0
+        // Large files are listed by SHA-256; small ones by Git's own checksum, which includes the size.
+        var hash = SHA256(), gitHash = Insecure.SHA1(), size: Int64 = 0
+        gitHash.update(data: Data("blob \(item.size)\0".utf8))
         while let chunk = try autoreleasepool(invoking: { try handle.read(upToCount: 4 << 20) }), !chunk.isEmpty {
-            hash.update(data: chunk)
+            if item.isLarge { hash.update(data: chunk) } else { gitHash.update(data: chunk) }
             size += Int64(chunk.count)
         }
-        let digest = hash.finalize().map { String(format: "%02x", $0) }.joined()
-        guard size == item.size, item.sha256 == nil || item.sha256 == digest else { throw ModelDownloadError.damaged }
+        let digest = item.isLarge ? hex(hash.finalize()) : hex(gitHash.finalize())
+        guard size == item.size, item.checksum == digest else { throw ModelDownloadError.damaged }
     }
+
+    private static func fingerprint(_ items: [Item]) -> String {
+        hex(SHA256.hash(data: Data(items.map { "\($0.path):\($0.size):\($0.checksum)" }.sorted().joined(separator: "\n").utf8)))
+    }
+
+    private static func hex(_ digest: some Sequence<UInt8>) -> String { digest.map { String(format: "%02x", $0) }.joined() }
 
     /// Survives sleep and dropped connections by resuming from the last byte received.
     static func fetch(_ url: URL, received: @escaping @Sendable (Int64) -> Void) async throws -> URL {

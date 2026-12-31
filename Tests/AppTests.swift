@@ -100,6 +100,12 @@ private let speech = Bundle(for: Anchor.self).url(forResource: "speech", withExt
 }
 
 struct MediaTests {
+    @Test func untrustedPathsStayInsideTheirFolder() {
+        let folder = URL(filePath: "/a/b")
+        #expect(folder.appending(safePath: "c/d.mp4")?.path == "/a/b/c/d.mp4")
+        for bad in ["", "../x", "c/../../x", "/etc/hosts", "c//d", "./c"] { #expect(folder.appending(safePath: bad) == nil) }
+    }
+
     @Test func extractsAudioAndWaveform() async throws {
         let info = try await MediaReader.inspect(speech)
         #expect(abs(info.duration - 17.38) < 0.05 && !info.hasVideo)

@@ -25,7 +25,8 @@ enum MediaStore {
 
     static func resolve(_ media: MediaInfo) -> URL? {
         if let stored = media.stored {
-            let url = folder.appending(path: stored)
+            // The path comes from a file someone may have been sent, so it must stay in the media folder.
+            guard let url = folder.appending(safePath: stored) else { return nil }
             return FileManager.default.fileExists(atPath: url.path) ? url : nil
         }
         var stale = false
@@ -55,4 +56,13 @@ enum MediaStore {
     }
 
     static func removeAll() { try? FileManager.default.removeItem(at: folder) }
+}
+
+extension URL {
+    /// Joins a relative path from an untrusted source, or returns nil if it could lead outside this folder.
+    func appending(safePath path: String) -> URL? {
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard !parts.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) else { return nil }
+        return appending(path: path)
+    }
 }
