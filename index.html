@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transcript: your voice, your words, everywhere</title>
+<meta name="description" content="Turn recordings into text with Transcript. Available on iOS, Android, and macOS. Everything runs on your own device.">
+<meta name="theme-color" content="#04191b">
+<meta property="og:title" content="Transcript">
+<meta property="og:description" content="Turn recordings into text. Available on iOS, Android, and macOS.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heyandromeda.github.io/Transcript/">
+<meta property="og:image" content="https://heyandromeda.github.io/Transcript/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Transcript. Your voice. Your words. Everywhere.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://heyandromeda.github.io/Transcript/">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="brand" href="#top"><img src="assets/icon.svg" alt="" width="34" height="34">Transcript</a>
+  <nav aria-label="Main">
+    <a href="#devices">Devices</a>
+    <a href="#exports">Exports</a>
+    <a class="pill" href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero-head">
+      <h1>Your voice.<br>Your words. Everywhere.</h1>
+      <div class="hero-side">
+        <p>Turn recordings into text with Transcript. Available on iOS, Android, and macOS.</p>
+        <div class="gets">
+          <a class="pill solid" href="#get-iphone">iPhone</a>
+          <a class="pill solid" href="#get-android">Android</a>
+          <a class="pill solid" href="#get-mac">Mac</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="wave"><canvas id="wave" aria-hidden="true"></canvas></div>
+
+    <div class="spoken">
+      <p class="sr">A demonstration: as a recording plays, each spoken word appears as text. “My grandmother never wrote the recipe down. She said you just know when the dough is ready.”</p>
+      <div class="line" aria-hidden="true"><span class="time" id="time">0:00</span><p id="words">My grandmother never wrote the recipe down.</p></div>
+      <button class="motion" id="motion" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="i-play" d="M4.5 2.5v11l9-5.5z"/></svg><span>Pause</span></button>
+    </div>
+  </section>
+
+  <section class="word-for-word">
+    <p class="quote" id="quote">It should feel like, <em>um</em>, like your earlobe.</p>
+    <div class="notes">
+      <h2>It keeps the “um.”</h2>
+      <p>Transcript writes down what was said, not a tidier version of it. Hesitations and repeated words stay in the text.</p>
+      <p>When you do want to change something, type into any line, split it, or join it to the one above. Undo covers all of it.</p>
+    </div>
+  </section>
+
+  <section class="devices" id="devices">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="stage">
+      <header class="devices-title">
+        <h2>On the devices you already have.</h2>
+        <p>Built for each one, with the same word-for-word text and the same exports.</p>
+      </header>
+
+      <article class="platform iphone">
+        <div class="say">
+          <h3>iPhone</h3>
+          <p>Choose a video from Photos or a recording from Files. The transcript takes its name and starts by itself.</p>
+          <a class="more" href="#get-iphone">Get Transcript for iPhone</a>
+        </div>
+        <figure class="device duo"><div class="glass"><img src="assets/iphone.webp" width="1398" height="2034" alt="Transcript on an iPhone Duo, showing a video called Grandma’s bread above its timed transcript." decoding="sync"></div></figure>
+      </article>
+
+      <article class="platform android">
+        <div class="say">
+          <h3>Android</h3>
+          <p>A native Android app, with Android’s own video picker and share sheet. Tap any time to play from that line.</p>
+          <a class="more" href="#get-android">Get Transcript for Android</a>
+        </div>
+        <figure class="device slab"><div class="glass"><img src="assets/android.webp" width="1080" height="2400" alt="Transcript on an Android phone, with the line being played highlighted in green." decoding="sync"><i class="lens"></i></div></figure>
+      </article>
+
+      <article class="platform mac">
+        <div class="say">
+          <h3>Mac</h3>
+          <p>Drop a file on the window. The video sits beside the text, so you can watch, listen and correct from the keyboard.</p>
+          <a class="more" href="#get-mac">Get Transcript for Mac</a>
+        </div>
+        <figure class="device book"><div class="lid"><div class="glass"><img src="assets/mac.webp" alt="Transcript on a Mac, with the video on the left and the transcript on the right." decoding="sync"></div></div><div class="deck"></div></figure>
+      </article>
+    </div>
+  </section>
+
+  <section class="exports" id="exports">
+    <div class="exports-say">
+      <h2>Leave with the file you need.</h2>
+      <p>Read it, publish it, or put it under a video. Subtitle lines are divided to fit the screen.</p>
+      <div class="tabs" role="tablist" aria-label="Export format">
+        <button role="tab" id="t-txt" aria-controls="sheet" aria-selected="true">Plain text</button>
+        <button role="tab" id="t-md" aria-controls="sheet" aria-selected="false" tabindex="-1">Markdown</button>
+        <button role="tab" id="t-srt" aria-controls="sheet" aria-selected="false" tabindex="-1">SRT</button>
+        <button role="tab" id="t-vtt" aria-controls="sheet" aria-selected="false" tabindex="-1">VTT</button>
+      </div>
+    </div>
+    <div class="sheet" id="sheet" role="tabpanel" aria-labelledby="t-txt" tabindex="0">
+      <p class="file" id="file">Grandma’s bread.txt</p>
+      <pre id="text"></pre>
+    </div>
+  </section>
+
+  <section class="download" id="download">
+    <div class="private">
+      <h2>What you record stays with you.</h2>
+      <p>Your device does the listening. Transcript downloads a speech model once, then works without a connection. There is no account, and your recordings are never uploaded.</p>
+    </div>
+    <div class="platforms">
+      <div id="get-iphone">
+        <h3>iPhone</h3>
+        <a class="pill solid" href="https://github.com/heyandromeda/Transcript/releases/download/v0.1/Transcript-0.1-iphone-unsigned.ipa">Download IPA</a>
+        <p>iOS 27. Needs a sideloading tool that signs it with your own Apple Account.</p>
+        <p>iPhones with 4 GB of memory use a smaller model, which can miss an “um.”</p>
+      </div>
+      <div id="get-android">
+        <h3>Android</h3>
+        <a class="pill solid" href="https://github.com/heyandromeda/Transcript/releases/download/v0.1/Transcript-0.1-android.apk">Download APK</a>
+        <p>Android 10 or later, 64-bit ARM. 6 GB of memory recommended.</p>
+        <p>Open the file on your phone and allow the install.</p>
+      </div>
+      <div id="get-mac">
+        <h3>Mac</h3>
+        <a class="pill solid" href="https://github.com/heyandromeda/Transcript/releases/download/v0.1/Transcript-0.1-mac.dmg">Download DMG</a>
+        <p>macOS 27 on Apple silicon.</p>
+        <p>The first time, allow it in System Settings, Privacy &amp; Security, Open Anyway.</p>
+      </div>
+    </div>
+    <footer>
+      <p>Version 0.1, an early release. Not in the App Store or Google Play yet.</p>
+      <p><a href="https://github.com/heyandromeda/Transcript">Source on GitHub</a><a href="https://github.com/heyandromeda/Transcript/releases">All releases</a><a href="https://github.com/heyandromeda/Transcript/blob/main/Licenses.txt">Licenses</a></p>
+    </footer>
+  </section>
+</main>
+
+<script src="js/recording.js"></script>
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
