@@ -46,7 +46,7 @@ struct TranscriptCommands: Commands {
             Button("Restore Recognized Text") { editor?.restoreRecognizedText() }.disabled(editor?.canRestore != true)
             Divider()
             Menu("Transcribe Again With") {
-                ForEach(SpeechModel.allCases) { model in Button(model.name) { editor?.transcribe(with: model) } }
+                ForEach(SpeechModel.available) { model in Button(model.name) { editor?.transcribe(with: model) } }
             }
             .disabled(editor == nil || editor?.document.media == nil || editor?.mediaIsMissing == true || editor?.phase.isWorking == true)
         }

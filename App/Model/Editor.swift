@@ -328,7 +328,8 @@ enum Preferences {
     static let modelKey = "model", languageKey = "whisperLanguage", textSizeKey = "textSize", timesKey = "showsTimes"
 
     static var model: SpeechModel {
-        UserDefaults.standard.string(forKey: modelKey).flatMap(SpeechModel.init) ?? .standard
+        let saved = UserDefaults.standard.string(forKey: modelKey).flatMap(SpeechModel.init)
+        return saved.flatMap { SpeechModel.available.contains($0) ? $0 : nil } ?? .standard
     }
     /// Nil means detect automatically.
     static var whisperLanguage: String? {

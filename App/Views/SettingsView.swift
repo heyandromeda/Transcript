@@ -15,12 +15,12 @@ struct SettingsView: View {
         Form {
             Section {
                 Picker("Transcribe With", selection: $model) {
-                    ForEach(SpeechModel.allCases) { Text($0.name).tag($0) }
+                    ForEach(SpeechModel.available) { Text($0.name).tag($0) }
                 }
                 if model == .whisper { LanguagePicker(language: $language) }
             }
             Section {
-                ForEach(SpeechModel.allCases) { row($0) }
+                ForEach(SpeechModel.allCases.filter { SpeechModel.available.contains($0) || library.isInstalled($0) }) { row($0) }
             } header: { Text("Models") } footer: {
                 Text("Models are downloaded once and run on this \(Platform.deviceName). Your media is never uploaded.")
             }
@@ -62,7 +62,7 @@ struct SettingsView: View {
             }
         } label: {
             Text(model.name)
-            Text(model.summary)
+            if SpeechModel.available.contains(model) { Text(model.summary) } else { Text("Too large for this \(Platform.deviceName)") }
             Text(library.failure[model] ?? model.approximateSize.formatted(.byteCount(style: .file)))
         }
     }

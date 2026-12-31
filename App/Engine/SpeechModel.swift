@@ -4,20 +4,28 @@ import Foundation
 enum SpeechModel: String, CaseIterable, Identifiable, Codable, Sendable {
     case ultra, bark, whisper
 
-    static let standard = SpeechModel.ultra
-    /// The large model needs more memory than an iPhone allows one app.
+    enum WhisperSize: Sendable { case small, large }
+
     #if os(iOS)
-    static let usesSmallWhisper = true
+    /// iOS closes an app that uses about half the phone's memory. On a 4 GB iPhone the limit is 2.1 GB,
+    /// which Parakeet passes while loading. Whisper Small stays under 1 GB.
+    static let hasLittleMemory = ProcessInfo.processInfo.physicalMemory < 5_500_000_000
+    static let whisperSize = WhisperSize.small
     #else
-    static let usesSmallWhisper = false
+    static let hasLittleMemory = false
+    static let whisperSize = WhisperSize.large
     #endif
+
+    /// The models this device can run.
+    static let available: [SpeechModel] = hasLittleMemory ? [.whisper] : allCases
+    static let standard = available[0]
     var id: Self { self }
 
     var name: String {
         switch self {
         case .ultra: "Parakeet Ultra"
         case .bark: "Bark"
-        case .whisper: Self.usesSmallWhisper ? "Whisper Small" : "Whisper Large v3 Turbo"
+        case .whisper: switch Self.whisperSize { case .small: "Whisper Small"; case .large: "Whisper Large v3 Turbo" }
         }
     }
 
@@ -33,7 +41,7 @@ enum SpeechModel: String, CaseIterable, Identifiable, Codable, Sendable {
         switch self {
         case .ultra: "parakeet-ultra"
         case .bark: "bark-3.0"
-        case .whisper: Self.usesSmallWhisper ? "whisper-small" : "whisper-large-v3-turbo"
+        case .whisper: switch Self.whisperSize { case .small: "whisper-small"; case .large: "whisper-large-v3-turbo" }
         }
     }
 
@@ -42,7 +50,7 @@ enum SpeechModel: String, CaseIterable, Identifiable, Codable, Sendable {
         switch self {
         case .ultra: 632_000_000
         case .bark: 436_000_000
-        case .whisper: Self.usesSmallWhisper ? 220_000_000 : 630_000_000
+        case .whisper: switch Self.whisperSize { case .small: 220_000_000; case .large: 630_000_000 }
         }
     }
 
@@ -68,7 +76,7 @@ enum SpeechModel: String, CaseIterable, Identifiable, Codable, Sendable {
             // CC BY-NC, so don't move this revision without checking the license.
             return [Source(repository: "FluidInference/bark-3.0-coreml", revision: "73b0c0da665d29ea0332e9f0d32da8e26a4cdb38", folder: "bark-3.0", items: parakeet.union(["NOTICE"]),
                        fingerprint: "b648de98cd89063af619ae19988d35d9eb4c1d7407c565cde5ffdde553752499")]
-        case .whisper where Self.usesSmallWhisper:
+        case .whisper where Self.whisperSize == .small:
             return [
                 Source(repository: "argmaxinc/whisperkit-coreml", revision: "0f63a7800b00dd0226abd051b906c246e1907482", folder: "openai_whisper-small_216MB",
                        items: ["AudioEncoder.mlmodelc", "MelSpectrogram.mlmodelc", "TextDecoder.mlmodelc", "config.json", "generation_config.json"],

@@ -138,8 +138,8 @@ final class WhisperEngine: TranscriptionEngine, @unchecked Sendable {
     init(folder: URL) async throws {
         whisper = try await WhisperKit(WhisperKitConfig(
             modelFolder: folder.path, tokenizerFolder: folder,
-            // The Neural Engine needs many minutes to prepare a model this large; the GPU is ready in seconds.
-            computeOptions: SpeechModel.usesSmallWhisper ? nil : ModelComputeOptions(melCompute: .cpuAndGPU, audioEncoderCompute: .cpuAndGPU, textDecoderCompute: .cpuAndGPU),
+            // The Neural Engine can take many minutes to prepare these models, on Macs and older iPhones alike.
+            computeOptions: ModelComputeOptions(melCompute: .cpuAndGPU, audioEncoderCompute: .cpuAndGPU, textDecoderCompute: .cpuAndGPU),
             verbose: false, logLevel: .error, prewarm: false, load: true, download: false))
     }
 

@@ -22,12 +22,21 @@ final class TranscriptDocument: Document {
     private(set) var content = TranscriptFile()
     @ObservationIgnored let configuration: URLDocumentConfiguration?
 
+    /// Set by the iPhone app, which keeps its own list of files.
+    @ObservationIgnored var fileURL: URL?
+
     init(configuration: URLDocumentConfiguration? = nil) { self.configuration = configuration }
+
+    init(content: TranscriptFile, fileURL: URL) {
+        self.content = content
+        self.fileURL = fileURL
+        configuration = nil
+    }
 
     var media: MediaInfo? { content.media }
     var transcript: Transcript { content.transcript }
     var title: String {
-        if let url = configuration?.fileURL { return url.deletingPathExtension().lastPathComponent }
+        if let url = fileURL ?? configuration?.fileURL { return url.deletingPathExtension().lastPathComponent }
         return media.map { ($0.name as NSString).deletingPathExtension } ?? String(localized: "Transcript")
     }
 

@@ -11,9 +11,9 @@ struct TranscriptWindow: View {
     #endif
     @Environment(\.undoManager) private var undoManager
 
-    init(document: TranscriptDocument) {
+    init(document: TranscriptDocument, editor: Editor? = nil) {
         self.document = document
-        _editor = State(wrappedValue: Editor(document: document))
+        _editor = State(wrappedValue: editor ?? Editor(document: document))
     }
 
     var body: some View {
@@ -42,7 +42,9 @@ struct TranscriptWindow: View {
             .background { exporter }
             .background { locator }
             .alert("The transcript couldn’t be exported.", isPresented: .init(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {} message: { Text(exportError ?? "") }
+            #if os(macOS)
             .onChange(of: undoManager, initial: true) { editor.undo = undoManager }
+            #endif
             .onChange(of: document.media, initial: true) { editor.restoreMedia() }
     }
 
@@ -154,7 +156,7 @@ struct ModelPicker: View {
     var body: some View {
         VStack(spacing: 8) {
             Picker("Model", selection: $model) {
-                ForEach(SpeechModel.allCases) { Text($0.name).tag($0) }
+                ForEach(SpeechModel.available) { Text($0.name).tag($0) }
             }
             .fixedSize()
             Text(model.summary).font(.callout).foregroundStyle(.secondary)

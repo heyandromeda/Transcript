@@ -16,6 +16,11 @@ final class ModelLibrary {
     nonisolated static func folder(for model: SpeechModel) -> URL { root.appending(path: model.folderName) }
 
     init() {
+        // Clears unfinished downloads of models this version no longer offers.
+        let current = Set(SpeechModel.allCases.map { ".downloading-\($0.folderName)" })
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: Self.root.path)) ?? [] where name.hasPrefix(".downloading-") && !current.contains(name) {
+            try? FileManager.default.removeItem(at: Self.root.appending(path: name))
+        }
         for model in SpeechModel.allCases {
             // The folder only gets its final name once every file has been verified.
             status[model] = FileManager.default.fileExists(atPath: Self.folder(for: model).path) ? .installed : .missing
