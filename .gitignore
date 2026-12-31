@@ -1,0 +1,12 @@
+.DS_Store
+xcuserdata/
+.build/
+DerivedData/
+
+# Kept on this Mac: Apple reference material, icon research, working notes and test recordings
+DesignReference/
+Design/
+Tools/IconStudy/
+ICON_DESIGN_RESEARCH.md
+CLAUDE.md
+Tests/Fixtures/

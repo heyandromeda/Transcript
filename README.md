@@ -1,0 +1,39 @@
+# Transcript
+
+Turns video and audio into editable, timestamped text. Everything runs on your own device: no account, no subscription, nothing uploaded.
+
+- Keeps what was actually said, including fillers and repeated words
+- One sentence per line, with the current line highlighted during playback
+- Edit, split and merge lines, with undo and redo
+- Exports plain text, Markdown, SRT and VTT
+
+The speech model is downloaded once, the first time you transcribe (about 630 MB for the default). After that it works offline.
+
+## Download
+
+Get the files from [Releases](../../releases). This is an early version.
+
+| | Needs | File |
+|---|---|---|
+| Mac | macOS 27, Apple silicon | `Transcript-0.1-mac.dmg` |
+| iPhone | iOS 27 | `Transcript-0.1-iphone-unsigned.ipa` |
+
+**Mac:** open the DMG and drag Transcript to Applications. It isn't notarized by Apple, so the first launch is blocked. Go to System Settings → Privacy & Security and click **Open Anyway**.
+
+**iPhone:** the IPA is unsigned, so it can't be installed by itself. Use a sideloading tool that signs it with your own Apple ID. With a free Apple account, it has to be signed again every 7 days.
+
+## Models
+
+| Model | Best for |
+|---|---|
+| Parakeet Ultra (default) | Most recordings |
+| Bark 3.0 | English, optional |
+| Whisper | Other languages |
+
+Model and library credits are in [Licenses.txt](Licenses.txt).
+
+## Build
+
+Needs Xcode 27. Open `Transcript.xcodeproj` and run the `Transcript` (Mac) or `TranscriptPhone` (iPhone) scheme. `project.yml` is the source for the project file: run `xcodegen generate` after adding files.
+
+The test recordings aren't included, so the test target needs your own `Tests/Fixtures/speech.wav`.

@@ -1,0 +1,82 @@
+import Foundation
+
+/// The downloadable models. Every download is locked to one exact published version.
+enum SpeechModel: String, CaseIterable, Identifiable, Codable, Sendable {
+    case ultra, bark, whisper
+
+    static let standard = SpeechModel.ultra
+    /// The large model needs more memory than an iPhone allows one app.
+    #if os(iOS)
+    static let usesSmallWhisper = true
+    #else
+    static let usesSmallWhisper = false
+    #endif
+    var id: Self { self }
+
+    var name: String {
+        switch self {
+        case .ultra: "Parakeet Ultra"
+        case .bark: "Bark"
+        case .whisper: Self.usesSmallWhisper ? "Whisper Small" : "Whisper Large v3 Turbo"
+        }
+    }
+
+    var summary: LocalizedStringResource {
+        switch self {
+        case .ultra: "English and 24 other European languages"
+        case .bark: "English only, closest to word for word"
+        case .whisper: "Around 100 languages. Slower, and may skip “um” and repeated words"
+        }
+    }
+
+    var folderName: String {
+        switch self {
+        case .ultra: "parakeet-ultra"
+        case .bark: "bark-3.0"
+        case .whisper: Self.usesSmallWhisper ? "whisper-small" : "whisper-large-v3-turbo"
+        }
+    }
+
+    /// Expected size in bytes, used until the server confirms the real figure.
+    var approximateSize: Int64 {
+        switch self {
+        case .ultra: 632_000_000
+        case .bark: 436_000_000
+        case .whisper: Self.usesSmallWhisper ? 220_000_000 : 630_000_000
+        }
+    }
+
+    struct Source: Sendable {
+        var repository: String
+        var revision: String
+        /// Folder inside the repository, or empty for its root.
+        var folder: String
+        /// Top-level files or folders to fetch.
+        var items: Set<String>
+    }
+
+    var sources: [Source] {
+        let parakeet: Set = ["Preprocessor.mlmodelc", "Encoder.mlmodelc", "Decoder.mlmodelc", "JointDecisionv3.mlmodelc", "parakeet_vocab.json"]
+        switch self {
+        case .ultra:
+            return [Source(repository: "FluidInference/parakeet-ultra-coreml", revision: "95eaa59a39d4394f047a4dc5cce480388a60d1b6", folder: "", items: parakeet)]
+        case .bark:
+            // Converted from Bark's CC BY 4.0 release (October 2026). Later upstream versions are
+            // CC BY-NC, so don't move this revision without checking the license.
+            return [Source(repository: "FluidInference/bark-3.0-coreml", revision: "73b0c0da665d29ea0332e9f0d32da8e26a4cdb38", folder: "bark-3.0", items: parakeet.union(["NOTICE"]))]
+        case .whisper where Self.usesSmallWhisper:
+            return [
+                Source(repository: "argmaxinc/whisperkit-coreml", revision: "0f63a7800b00dd0226abd051b906c246e1907482", folder: "openai_whisper-small_216MB",
+                       items: ["AudioEncoder.mlmodelc", "MelSpectrogram.mlmodelc", "TextDecoder.mlmodelc", "config.json", "generation_config.json"]),
+                Source(repository: "openai/whisper-small", revision: "973afd24965f72e36ca33b3055d56a652f456b4d", folder: "", items: ["tokenizer.json", "tokenizer_config.json"]),
+            ]
+        case .whisper:
+            return [
+                Source(repository: "argmaxinc/whisperkit-coreml", revision: "0f63a7800b00dd0226abd051b906c246e1907482", folder: "openai_whisper-large-v3-v20240930_626MB",
+                       items: ["AudioEncoder.mlmodelc", "MelSpectrogram.mlmodelc", "TextDecoder.mlmodelc", "config.json", "generation_config.json"]),
+                Source(repository: "openai/whisper-large-v3", revision: "06f233fe06e710322aca913c1bc4249a0d71fce1", folder: "",
+                       items: ["tokenizer.json", "tokenizer_config.json"]),
+            ]
+        }
+    }
+}
