@@ -17,8 +17,8 @@ android {
         applicationId = "app.transcript.android"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3"
+        versionCode = 4
+        versionName = "0.3.1"
         ndk { abiFilters += "arm64-v8a" }
     }
     buildFeatures { compose = true }

@@ -18,9 +18,9 @@ Get the files from [Releases](../../releases). This is an early version.
 
 | | Needs | File |
 |---|---|---|
-| Mac | macOS 27, Apple silicon | `Transcript-0.3-mac.dmg` |
-| iPhone | iOS 27 | `Transcript-0.3-iphone-unsigned.ipa` |
-| Android | Android 10, 64-bit ARM, 6 GB of memory recommended | `Transcript-0.3-android.apk` |
+| Mac | macOS 27, Apple silicon | `Transcript-0.3.1-mac.dmg` |
+| iPhone | iOS 27 | `Transcript-0.3.1-iphone-unsigned.ipa` |
+| Android | Android 10, 64-bit ARM, 6 GB of memory recommended | `Transcript-0.3.1-android.apk` |
 
 **Mac:** open the DMG and drag Transcript to Applications. It isn't notarized by Apple, so the first launch is blocked. Go to System Settings → Privacy & Security and click **Open Anyway**.
 

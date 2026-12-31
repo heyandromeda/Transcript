@@ -230,7 +230,6 @@ private fun EditorBar(model: AppModel, session: Session, showsTimes: Boolean, se
                 IconButton({ model.undo(session) }, enabled = session.undo.isNotEmpty()) { Icon(painterResource(R.drawable.ic_undo), "Undo") }
                 IconButton({ model.redo(session) }, enabled = session.redo.isNotEmpty()) { Icon(painterResource(R.drawable.ic_redo), "Redo") }
             }
-            IconButton({ isRenaming = true }) { Icon(painterResource(R.drawable.ic_edit), "Rename") }
             IconButton({ showsMenu = true }) { Icon(painterResource(R.drawable.ic_more), "More") }
             DropdownMenu(showsMenu, { showsMenu = false }) {
                 if (hasText) {
@@ -241,6 +240,7 @@ private fun EditorBar(model: AppModel, session: Session, showsTimes: Boolean, se
                     DropdownMenuItem({ Text("Autocorrect transcript") }, { showsMenu = false; model.autocorrect(session) })
                     DropdownMenuItem({ Text(if (showsTimes) "Hide times" else "Show times") }, { showsMenu = false; setShowsTimes(!showsTimes) })
                 }
+                DropdownMenuItem({ Text("Rename") }, { showsMenu = false; isRenaming = true })
                 if (!session.phase.isWorking && session.document.isTranscribed) DropdownMenuItem({ Text("Transcribe again") }, { showsMenu = false; model.transcribe(session) })
             }
         },

@@ -62,6 +62,8 @@ struct PhoneMenu: View {
     let editor: Editor
     @Binding var showsSettings: Bool
     @AppStorage(Preferences.timesKey) private var showsTimes = true
+    @State private var isRenaming = false
+    @State private var newName = ""
 
     var body: some View {
         Menu("More", systemImage: "ellipsis") {
@@ -84,7 +86,14 @@ struct PhoneMenu: View {
                     ForEach(SpeechModel.available) { model in Button(model.name) { editor.transcribe(with: model) } }
                 }
             }
+            Button("Rename", systemImage: "pencil") { newName = editor.document.title; isRenaming = true }
             Button("Settings", systemImage: "gear") { showsSettings = true }
+        }
+        // Attached here because an alert further out, around the whole transcript, never appeared.
+        .alert("Rename Transcript", isPresented: $isRenaming) {
+            TextField("Name", text: $newName)
+            Button("Cancel", role: .cancel) {}
+            Button("Rename") { if let session = PhoneLibrary.shared.current { PhoneLibrary.shared.rename(session, to: newName) } }
         }
     }
 }

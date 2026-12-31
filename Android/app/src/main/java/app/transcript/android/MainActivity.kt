@@ -12,9 +12,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -60,6 +62,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import java.text.DateFormat
 import java.util.Date
@@ -128,7 +131,7 @@ fun RenameDialog(title: String, onClose: () -> Unit, onRename: (String) -> Unit)
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun HomeScreen(model: AppModel) {
     // Not the photo picker: it hides the file's name, which the transcript is named after.
@@ -171,12 +174,18 @@ private fun HomeScreen(model: AppModel) {
                 top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 96.dp)) {
                 items(model.documents, key = { it.id }) { document ->
                     val date = remember(document.created) { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(document.created)) }
-                    ListItem(
-                        headlineContent = { Text(document.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text(if (document.duration > 0) "$date · ${Timecode.short(document.duration)}" else date) },
-                        trailingContent = { Row { IconButton({ renaming = document }) { Icon(painterResource(R.drawable.ic_edit), "Rename ${document.title}") }; IconButton({ deleting = document }) { Icon(painterResource(R.drawable.ic_delete), "Delete ${document.title}") } } },
-                        modifier = Modifier.clickable { model.open(document) },
-                    )
+                    var showsActions by remember { mutableStateOf(false) }
+                    Box {
+                        ListItem(
+                            headlineContent = { Text(document.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                            supportingContent = { Text(if (document.duration > 0) "$date · ${Timecode.short(document.duration)}" else date) },
+                            modifier = Modifier.combinedClickable(onLongClickLabel = "More", onLongClick = { showsActions = true }) { model.open(document) },
+                        )
+                        DropdownMenu(showsActions, { showsActions = false }, offset = DpOffset(16.dp, 0.dp)) {
+                            DropdownMenuItem({ Text("Rename") }, { showsActions = false; renaming = document })
+                            DropdownMenuItem({ Text("Delete") }, { showsActions = false; deleting = document })
+                        }
+                    }
                 }
             }
         }
