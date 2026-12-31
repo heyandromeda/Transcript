@@ -1,5 +1,7 @@
 # Transcript
 
+[heyandromeda.github.io/Transcript](https://heyandromeda.github.io/Transcript/)
+
 Turns video and audio into editable, timestamped text. Everything runs on your own device: no account, no subscription, nothing uploaded.
 
 - Keeps what was actually said, including fillers and repeated words
