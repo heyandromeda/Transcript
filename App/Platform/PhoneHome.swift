@@ -133,6 +133,11 @@ import SwiftUI
         refresh()
     }
 
+    func rename(_ session: PhoneSession, to name: String) {
+        session.save()
+        rename(Item(url: session.url, date: .now), to: name)
+    }
+
     func rename(_ item: Item, to name: String) {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name != item.name else { return }
@@ -202,6 +207,7 @@ struct PhoneHome: View {
                 .navigationDestination(item: $library.current) { session in
                     TranscriptWindow(document: session.document, editor: session.editor)
                         .navigationTitle(session.document.title)
+                        .toolbar { ToolbarItem(placement: .primaryAction) { RenameTranscriptButton(name: session.document.title) { library.rename(session, to: $0) } } }
                         .onDisappear { library.close(session) }
                         .id(session.id)
                 }
@@ -225,15 +231,23 @@ struct PhoneHome: View {
     }
 
     private func row(_ item: PhoneLibrary.Item) -> some View {
-        Button { library.show(item) } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.name).lineLimit(2)
-                Text(item.date, format: .dateTime.day().month().hour().minute()).font(.subheadline).foregroundStyle(.secondary)
+        HStack {
+            Button { library.show(item) } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.name).lineLimit(2)
+                    Text(item.date, format: .dateTime.day().month().hour().minute()).font(.subheadline).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(.rect)
+            .tint(.primary)
+            RenameTranscriptButton(name: item.name) { library.rename(item, to: $0) }
+                .accessibilityLabel("Rename \(item.name)")
+                .labelStyle(.iconOnly)
+                .frame(minWidth: 44, minHeight: 44)
         }
-        .tint(.primary)
+        // Without this, tapping anywhere in the row would press both buttons.
+        .buttonStyle(.borderless)
         .swipeActions {
             Button("Delete", systemImage: "trash") { deleting = item }.tint(.red)
             Button("Rename", systemImage: "pencil") { newName = item.name; renaming = item }
@@ -242,6 +256,23 @@ struct PhoneHome: View {
             Button("Rename", systemImage: "pencil") { newName = item.name; renaming = item }
             Button("Delete", systemImage: "trash", role: .destructive) { deleting = item }
         }
+    }
+}
+
+/// Presents its own alert. One attached further out, around a whole transcript, never appeared.
+private struct RenameTranscriptButton: View {
+    let name: String
+    let rename: (String) -> Void
+    @State private var isRenaming = false
+    @State private var newName = ""
+
+    var body: some View {
+        Button("Rename", systemImage: "pencil") { newName = name; isRenaming = true }
+            .alert("Rename Transcript", isPresented: $isRenaming) {
+                TextField("Name", text: $newName)
+                Button("Cancel", role: .cancel) {}
+                Button("Rename") { rename(newName) }
+            }
     }
 }
 #endif

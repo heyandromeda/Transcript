@@ -1,13 +1,15 @@
 package app.transcript.android
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.clickable
@@ -31,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -46,11 +49,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -102,16 +109,37 @@ fun AppTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colors, content = content)
 }
 
+/** The system's file picker, opened at the device's videos. */
+private object OpenVideo : ActivityResultContracts.OpenDocument() {
+    override fun createIntent(context: Context, input: Array<String>): Intent = super.createIntent(context, input)
+        .putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildRootUri("com.android.providers.media.documents", "videos_root"))
+}
+
+@Composable
+fun RenameDialog(title: String, onClose: () -> Unit, onRename: (String) -> Unit) {
+    var name by remember { mutableStateOf(TextFieldValue(title, TextRange(0, title.length))) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    AlertDialog(
+        onDismissRequest = onClose, title = { Text("Rename") },
+        text = { OutlinedTextField(name, { name = it }, Modifier.focusRequester(focus), singleLine = true) },
+        confirmButton = { TextButton({ onRename(name.text); onClose() }, enabled = name.text.isNotBlank()) { Text("Rename") } },
+        dismissButton = { TextButton(onClose) { Text("Cancel") } },
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeScreen(model: AppModel) {
-    val videos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) model.import(it) }
+    // Not the photo picker: it hides the file's name, which the transcript is named after.
+    val videos = rememberLauncherForActivityResult(OpenVideo) { if (it != null) model.import(it) }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) model.import(it) }
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var showsMenu by remember { mutableStateOf(false) }
     var showsAbout by remember { mutableStateOf(false) }
     var showsSettings by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<Document?>(null) }
+    var renaming by remember { mutableStateOf<Document?>(null) }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
@@ -127,7 +155,7 @@ private fun HomeScreen(model: AppModel) {
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { videos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+                onClick = { videos.launch(arrayOf("video/*")) },
                 icon = { Icon(painterResource(R.drawable.ic_add), null) }, text = { Text("Choose a video") },
             )
         },
@@ -146,13 +174,14 @@ private fun HomeScreen(model: AppModel) {
                     ListItem(
                         headlineContent = { Text(document.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         supportingContent = { Text(if (document.duration > 0) "$date · ${Timecode.short(document.duration)}" else date) },
-                        trailingContent = { IconButton({ deleting = document }) { Icon(painterResource(R.drawable.ic_delete), "Delete ${document.title}") } },
+                        trailingContent = { Row { IconButton({ renaming = document }) { Icon(painterResource(R.drawable.ic_edit), "Rename ${document.title}") }; IconButton({ deleting = document }) { Icon(painterResource(R.drawable.ic_delete), "Delete ${document.title}") } } },
                         modifier = Modifier.clickable { model.open(document) },
                     )
                 }
             }
         }
     }
+    renaming?.let { document -> RenameDialog(document.title, { renaming = null }) { model.rename(document, it) } }
     deleting?.let { document ->
         AlertDialog(
             onDismissRequest = { deleting = null }, title = { Text("Delete “${document.title}”?") },

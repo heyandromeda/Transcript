@@ -38,7 +38,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -224,13 +223,14 @@ private fun EditorBar(model: AppModel, session: Session, showsTimes: Boolean, se
     }
 
     TopAppBar(
-        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = { Text(title, Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClickLabel = "Rename") { isRenaming = true }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = { IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), "Back") } },
         actions = {
             if (hasText) {
                 IconButton({ model.undo(session) }, enabled = session.undo.isNotEmpty()) { Icon(painterResource(R.drawable.ic_undo), "Undo") }
                 IconButton({ model.redo(session) }, enabled = session.redo.isNotEmpty()) { Icon(painterResource(R.drawable.ic_redo), "Redo") }
             }
+            IconButton({ isRenaming = true }) { Icon(painterResource(R.drawable.ic_edit), "Rename") }
             IconButton({ showsMenu = true }) { Icon(painterResource(R.drawable.ic_more), "More") }
             DropdownMenu(showsMenu, { showsMenu = false }) {
                 if (hasText) {
@@ -241,19 +241,11 @@ private fun EditorBar(model: AppModel, session: Session, showsTimes: Boolean, se
                     DropdownMenuItem({ Text("Autocorrect transcript") }, { showsMenu = false; model.autocorrect(session) })
                     DropdownMenuItem({ Text(if (showsTimes) "Hide times" else "Show times") }, { showsMenu = false; setShowsTimes(!showsTimes) })
                 }
-                DropdownMenuItem({ Text("Rename") }, { showsMenu = false; isRenaming = true })
                 if (!session.phase.isWorking && session.document.isTranscribed) DropdownMenuItem({ Text("Transcribe again") }, { showsMenu = false; model.transcribe(session) })
             }
         },
     )
-    if (isRenaming) {
-        var name by remember { mutableStateOf(title) }
-        AlertDialog(
-            onDismissRequest = { isRenaming = false }, title = { Text("Rename") }, text = { OutlinedTextField(name, { name = it }, singleLine = true) },
-            confirmButton = { TextButton({ model.rename(session, name); isRenaming = false }) { Text("Rename") } },
-            dismissButton = { TextButton({ isRenaming = false }) { Text("Cancel") } },
-        )
-    }
+    if (isRenaming) RenameDialog(title, { isRenaming = false }) { model.rename(session, it) }
 }
 
 @kotlin.OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)

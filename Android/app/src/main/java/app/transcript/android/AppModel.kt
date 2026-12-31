@@ -23,6 +23,11 @@ import java.io.File
 import java.text.DateFormat
 import java.util.Date
 
+/** Names an app or the system made up, such as "export_1798748098526", which mean nothing to a person. */
+fun isGenerated(name: String) = Regex(
+    "(export|video|trim|tmp|file)?[-_. ]?[0-9]{5,}|[0-9]+|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|export|trim|tmp", RegexOption.IGNORE_CASE,
+).matches(name)
+
 sealed interface Phase {
     data object Idle : Phase
     data object NeedsModel : Phase
@@ -84,9 +89,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val name = runCatching {
             app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
         }.getOrNull() ?: uri.lastPathSegment ?: "Transcript"
-        // Android's video picker gives a number instead of the file's real name.
         val base = name.substringBeforeLast('.').ifBlank { name }
-        val title = if (base.all { it.isDigit() }) "Video, " + DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date()) else base
+        val title = if (isGenerated(base)) "Video, " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date()) else base
         val document = Document(title = title, uri = uri.toString())
         documents.add(0, document)
         val session = Session(document)
@@ -109,6 +113,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         store.delete(document.id)
         runCatching { getApplication<Application>().contentResolver.releasePersistableUriPermission(Uri.parse(document.uri), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
     }
+
+    fun rename(document: Document, title: String) = rename(sessions.getOrPut(document.id) { Session(document) }, title)
 
     fun rename(session: Session, title: String) { if (title.isNotBlank()) update(session, session.document.copy(title = title.trim())) }
 

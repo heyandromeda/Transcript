@@ -1,4 +1,4 @@
-import Foundation
+import AVFoundation
 
 /// Finds a transcript's media again after it's closed.
 ///
@@ -48,6 +48,21 @@ enum MediaStore {
         let copy = target.appending(path: file.lastPathComponent)
         try FileManager.default.copyItem(at: file, to: copy)
         return copy
+    }
+
+    /// Names an app or the system made up, such as "export_1798748098526", which mean nothing to a person.
+    static func isGenerated(_ name: String) -> Bool {
+        name.wholeMatch(of: /(?i)(export|video|trim|tmp|file)?[-_. ]?[0-9]{5,}|[0-9]+|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|export|trim|tmp/) != nil
+    }
+
+    /// Gives a copied video a name from the day it was recorded when it arrived without a real one.
+    static func givingReadableName(_ copy: URL) async -> URL {
+        guard isGenerated(copy.deletingPathExtension().lastPathComponent) else { return copy }
+        let recorded = try? await AVURLAsset(url: copy).load(.creationDate)?.load(.dateValue)
+        let day = (recorded ?? .now).formatted(date: .abbreviated, time: .omitted).replacingOccurrences(of: "/", with: "-")
+        let better = copy.deletingLastPathComponent().appending(path: String(localized: "Video, \(day)")).appendingPathExtension(copy.pathExtension)
+        do { try FileManager.default.moveItem(at: copy, to: better) } catch { return copy }
+        return better
     }
 
     static var totalSize: Int64 {

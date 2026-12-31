@@ -23,7 +23,7 @@ final class TranscriptDocument: Document {
     @ObservationIgnored let configuration: URLDocumentConfiguration?
 
     /// Set by the iPhone app, which keeps its own list of files.
-    @ObservationIgnored var fileURL: URL?
+    var fileURL: URL?
 
     init(configuration: URLDocumentConfiguration? = nil) { self.configuration = configuration }
 

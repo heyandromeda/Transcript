@@ -94,4 +94,9 @@ class TranscriptTest {
         assertEquals(listOf("That is the plan."), tidied.cues.map { it.text })
         assertEquals("That is, um, the the plan.", tidied.cues[0].recognizedText)
     }
+
+    @Test fun onlyMadeUpNamesAreReplaced() {
+        for (name in listOf("export_1798748098526", "18", "1000012345", "3DE0D781-19CB-4FB1-A122-493584443D7D", "export")) assertTrue(name, isGenerated(name))
+        for (name in listOf("IMG_0412", "Grandma’s bread", "Export plan 2027", "Video 3", "VID_20270101_120000")) assertFalse(name, isGenerated(name))
+    }
 }

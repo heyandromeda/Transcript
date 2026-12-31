@@ -100,6 +100,11 @@ private let speech = Bundle(for: Anchor.self).url(forResource: "speech", withExt
 }
 
 struct MediaTests {
+    @Test func onlyMadeUpNamesAreReplaced() {
+        for name in ["export_1798748098526", "18", "1000012345", "3DE0D781-19CB-4FB1-A122-493584443D7D", "export"] { #expect(MediaStore.isGenerated(name)) }
+        for name in ["IMG_0412", "Grandma’s bread", "Export plan 2027", "Video 3", "2027-01-01 Interview"] { #expect(!MediaStore.isGenerated(name)) }
+    }
+
     @Test func untrustedPathsStayInsideTheirFolder() {
         let folder = URL(filePath: "/a/b")
         #expect(folder.appending(safePath: "c/d.mp4")?.path == "/a/b/c/d.mp4")

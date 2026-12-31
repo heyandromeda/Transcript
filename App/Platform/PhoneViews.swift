@@ -37,7 +37,7 @@ struct MediaPicker: View {
             if Task.isCancelled {
                 if let movie { try? FileManager.default.removeItem(at: movie.url.deletingLastPathComponent()) }
             } else if let movie {
-                choose(movie.url)
+                choose(await MediaStore.givingReadableName(movie.url))
                 dismiss()
             } else {
                 failed = true

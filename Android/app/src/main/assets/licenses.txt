@@ -1,4 +1,4 @@
-Transcript 0.2
+Transcript 0.3
 
 Parakeet Ultra by Moondream, based on Parakeet TDT v3 by NVIDIA. CC BY 4.0 (creativecommons.org/licenses/by/4.0). Converted for this app's engine and reduced in size by the sherpa-onnx project.
 
