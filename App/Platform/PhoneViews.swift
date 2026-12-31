@@ -76,6 +76,7 @@ struct PhoneMenu: View {
                     Button("Undo", systemImage: "arrow.uturn.backward") { editor.undo?.undo() }.disabled(editor.undo?.canUndo != true)
                     Button("Redo", systemImage: "arrow.uturn.forward") { editor.undo?.redo() }.disabled(editor.undo?.canRedo != true)
                 }
+                Button("Autocorrect Transcript", systemImage: "text.badge.checkmark") { editor.autocorrect() }
                 Toggle("Show Timestamps", systemImage: "clock", isOn: $showsTimes)
             }
             if editor.document.media != nil, !editor.mediaIsMissing, !editor.phase.isWorking {

@@ -59,6 +59,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var current by mutableStateOf<Session?>(null)
         private set
     var problem by mutableStateOf<String?>(null)
+
+    private val preferences = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+    var autocorrects by mutableStateOf(preferences.getBoolean("autocorrect", false))
+        private set
+
+    fun setAutocorrect(on: Boolean) {
+        autocorrects = on
+        preferences.edit().putBoolean("autocorrect", on).apply()
+    }
+
     var isModelInstalled by mutableStateOf(Model.isInstalled(app))
         private set
 
@@ -191,7 +201,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             }
             job.ensureActive()
             session.phase = if (words.isEmpty()) Phase.NoSpeech else Phase.Idle
-            val transcript = Transcript(CueBuilder.cues(words))
+            val heard = Transcript(CueBuilder.cues(words))
+            val transcript = if (autocorrects) Autocorrect.apply(heard) else heard
             if (session.document.transcript.cues.isNotEmpty()) remember(session)
             update(session, session.document.copy(transcript = transcript, isTranscribed = true, duration = audio.length() / 2.0 / SAMPLE_RATE))
         } finally { audio.delete() }
@@ -257,6 +268,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         change(session, merged)
         return above.id to merged.cues[merged.indexOf(above.id)].text.length - old.cues[old.indexOf(id)].text.length
     }
+
+    /** Tidies the open transcript once, as a single undo step, whatever the setting says. */
+    fun autocorrect(session: Session) = change(session, Autocorrect.apply(session.document.transcript))
 
     fun deleteCue(session: Session, id: String) = change(session, session.document.transcript.removing(id))
 

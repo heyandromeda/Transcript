@@ -14,10 +14,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -29,6 +32,7 @@ import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -46,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -105,6 +110,7 @@ private fun HomeScreen(model: AppModel) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var showsMenu by remember { mutableStateOf(false) }
     var showsAbout by remember { mutableStateOf(false) }
+    var showsSettings by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<Document?>(null) }
 
     Scaffold(
@@ -114,7 +120,7 @@ private fun HomeScreen(model: AppModel) {
                 IconButton({ files.launch(arrayOf("video/*", "audio/*")) }) { Icon(painterResource(R.drawable.ic_folder), "Choose from files") }
                 IconButton({ showsMenu = true }) { Icon(painterResource(R.drawable.ic_more), "More") }
                 DropdownMenu(showsMenu, { showsMenu = false }) {
-                    if (model.isModelInstalled) DropdownMenuItem({ Text("Remove speech model") }, { showsMenu = false; model.removeModel() })
+                    DropdownMenuItem({ Text("Settings") }, { showsMenu = false; showsSettings = true })
                     DropdownMenuItem({ Text("About") }, { showsMenu = false; showsAbout = true })
                 }
             })
@@ -153,6 +159,24 @@ private fun HomeScreen(model: AppModel) {
             text = { Text("This can’t be undone. Your original video isn’t affected.") },
             confirmButton = { TextButton({ model.delete(document); deleting = null }) { Text("Delete") } },
             dismissButton = { TextButton({ deleting = null }) { Text("Cancel") } },
+        )
+    }
+    if (showsSettings) {
+        AlertDialog(
+            onDismissRequest = { showsSettings = false }, title = { Text("Settings") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Row(Modifier.fillMaxWidth().toggleable(model.autocorrects, role = Role.Switch, onValueChange = model::setAutocorrect), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                            Text("Autocorrect", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Tidies new transcripts: removes “um” and accidental repeats, and fixes missing capitals. You can restore any line to exactly what was heard.")
+                        }
+                        Switch(model.autocorrects, null)
+                    }
+                    if (model.isModelInstalled) TextButton({ model.removeModel() }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) { Text("Remove speech model (${Model.size / 1_000_000} MB)") }
+                }
+            },
+            confirmButton = { TextButton({ showsSettings = false }) { Text("Done") } },
         )
     }
     if (showsAbout) {

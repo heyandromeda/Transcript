@@ -41,6 +41,7 @@
 		70BBEFBFAACFD019C9A4391E /* Editor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A3F720F110A43BAFE1DEB25 /* Editor.swift */; };
 		71550DC822EE1C51B1F6D667 /* PhoneViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D46A5FE40E3EA7D309202848 /* PhoneViews.swift */; };
 		718CFD8B0B0B223594B8A724 /* MediaStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0EDB168962864682EB553CE /* MediaStore.swift */; };
+		730BD38682445AE12518A6B4 /* Autocorrect.swift in Sources */ = {isa = PBXBuildFile; fileRef = E69EED051CE052E607A57A69 /* Autocorrect.swift */; };
 		7487BCD5A81142CC00755C90 /* Platform.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD8082FB2DA4C0C67AAE8A07 /* Platform.swift */; };
 		8335A7DBCBABEFC24BDB5A00 /* CueList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 188E32B3711363DE91259651 /* CueList.swift */; };
 		84443C3F773DAE9901DF4110 /* Credits.rtf in Resources */ = {isa = PBXBuildFile; fileRef = FFFC65C591F92336CDF83F99 /* Credits.rtf */; };
@@ -51,6 +52,7 @@
 		92AA4CCF5F5B33F66AAAB0B5 /* TranscriptDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A57049E28B0B7DFAFF2B5E1 /* TranscriptDocument.swift */; };
 		99A0CBA2E5FD708C9E4854C7 /* ExportFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C1CB70690C7DDD578D6FCDF /* ExportFormat.swift */; };
 		9CE6DBFDC0EDE91BF2E123B0 /* ModelLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBDC037A7DC9DFB30FA7926 /* ModelLibrary.swift */; };
+		A29ACD7ABE34E52F7010FB7E /* Autocorrect.swift in Sources */ = {isa = PBXBuildFile; fileRef = E69EED051CE052E607A57A69 /* Autocorrect.swift */; };
 		B7408E813F3C2F661CF78FF1 /* CueBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE59E82AACF432991596E62D /* CueBuilder.swift */; };
 		B758124D1951E74B537A10DD /* CueTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = E336098A86B04E2B7089D92A /* CueTextField.swift */; };
 		B791C8DD3A61EEE6EBB395CC /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 57D8CFE25E98084686D3A246 /* WhisperKit */; };
@@ -116,6 +118,7 @@
 		DCA3DD06ABDABB5AA39D8DC4 /* MediaReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaReader.swift; sourceTree = "<group>"; };
 		DFFB9D4D4697084453AB4BCD /* TransportBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportBar.swift; sourceTree = "<group>"; };
 		E336098A86B04E2B7089D92A /* CueTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueTextField.swift; sourceTree = "<group>"; };
+		E69EED051CE052E607A57A69 /* Autocorrect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Autocorrect.swift; sourceTree = "<group>"; };
 		EF3532B3CF7B758CCB18A73C /* AppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTests.swift; sourceTree = "<group>"; };
 		EF9E5D4D16648DD6E5E340BF /* ModelDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelDownloader.swift; sourceTree = "<group>"; };
 		FFFC65C591F92336CDF83F99 /* Credits.rtf */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; path = Credits.rtf; sourceTree = "<group>"; };
@@ -154,6 +157,7 @@
 		27B3A2AB20BA466E01F2DF5B /* Model */ = {
 			isa = PBXGroup;
 			children = (
+				E69EED051CE052E607A57A69 /* Autocorrect.swift */,
 				AE59E82AACF432991596E62D /* CueBuilder.swift */,
 				3A3F720F110A43BAFE1DEB25 /* Editor.swift */,
 				3C1CB70690C7DDD578D6FCDF /* ExportFormat.swift */,
@@ -411,6 +415,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A29ACD7ABE34E52F7010FB7E /* Autocorrect.swift in Sources */,
 				B7408E813F3C2F661CF78FF1 /* CueBuilder.swift in Sources */,
 				656E2000F4F65D53E167550D /* CueList.swift in Sources */,
 				B758124D1951E74B537A10DD /* CueTextField.swift in Sources */,
@@ -452,6 +457,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				730BD38682445AE12518A6B4 /* Autocorrect.swift in Sources */,
 				232C834D95F41A552E6F9F0A /* CueBuilder.swift in Sources */,
 				8335A7DBCBABEFC24BDB5A00 /* CueList.swift in Sources */,
 				152E2E94DA4B76639FE514D5 /* CueTextField.swift in Sources */,
@@ -530,13 +536,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				INFOPLIST_FILE = "App/Phone-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = app.transcript.ios;
 				PRODUCT_MODULE_NAME = TranscriptApp;
 				PRODUCT_NAME = Transcript;
@@ -611,13 +617,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/Transcript.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = app.transcript.mac;
 				PRODUCT_MODULE_NAME = TranscriptApp;
 				SDKROOT = macosx;
@@ -630,13 +636,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/Transcript.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = app.transcript.mac;
 				PRODUCT_MODULE_NAME = TranscriptApp;
 				SDKROOT = macosx;
@@ -649,13 +655,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				INFOPLIST_FILE = "App/Phone-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = app.transcript.ios;
 				PRODUCT_MODULE_NAME = TranscriptApp;
 				PRODUCT_NAME = Transcript;

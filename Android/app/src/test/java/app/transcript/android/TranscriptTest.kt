@@ -73,4 +73,25 @@ class TranscriptTest {
         val s = FloatArray(28 * SAMPLE_RATE) { if (it in 24 * SAMPLE_RATE until 24 * SAMPLE_RATE + 8000) 0f else 0.3f }
         assertTrue(AudioWindows.quietest(s) in 24 * SAMPLE_RATE until 24 * SAMPLE_RATE + 8000)
     }
+
+    @Test fun autocorrect() {
+        fun check(input: String, expected: String) = assertEquals(expected, Autocorrect.tidy(input, isEnglish = true, startsSentence = true))
+        check("It should feel like, um, like your earlobe.", "It should feel like your earlobe.")
+        check("Um, so we left.", "So we left.")
+        check("It was, uh.", "It was.")
+        check("Yes. Um, okay then.", "Yes. Okay then.")
+        check("Flour, uh, water.", "Flour, water.")
+        check("I, I think the the dog came from the from the park.", "I think the dog came from the park.")
+        check("the kitchen smells like sunday.", "The kitchen smells like Sunday.")
+        check("No, no, I told you you could have that that day.", "No, no, I told you you could have that that day.")
+        check("Uh-huh, maybe.", "Uh-huh, maybe.")
+        check("iPhone sales in may.", "iPhone sales in may.")
+        check("Um.", "")
+        val german = Transcript(CueBuilder.cues(words("Wir treffen uns um acht.")))
+        assertEquals(german, Autocorrect.apply(german))
+        val heard = Transcript(CueBuilder.cues(words("Um. That is, um, the the plan.")))
+        val tidied = Autocorrect.apply(heard)
+        assertEquals(listOf("That is the plan."), tidied.cues.map { it.text })
+        assertEquals("That is, um, the the plan.", tidied.cues[0].recognizedText)
+    }
 }

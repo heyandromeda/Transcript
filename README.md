@@ -7,6 +7,7 @@ Turns video and audio into editable, timestamped text. Everything runs on your o
 - Keeps what was actually said, including fillers and repeated words
 - One sentence per line, with the current line highlighted during playback
 - Edit, split and merge lines, with undo and redo
+- Optional Autocorrect (off by default) removes “um” and accidental repeats and fixes missing capitals
 - Exports plain text, Markdown, SRT and VTT
 
 The speech model is downloaded once, the first time you transcribe (about 630 MB for the default). After that it works offline.
@@ -17,9 +18,9 @@ Get the files from [Releases](../../releases). This is an early version.
 
 | | Needs | File |
 |---|---|---|
-| Mac | macOS 27, Apple silicon | `Transcript-0.1-mac.dmg` |
-| iPhone | iOS 27 | `Transcript-0.1-iphone-unsigned.ipa` |
-| Android | Android 10, 64-bit ARM, 6 GB of memory recommended | `Transcript-0.1-android.apk` |
+| Mac | macOS 27, Apple silicon | `Transcript-0.2-mac.dmg` |
+| iPhone | iOS 27 | `Transcript-0.2-iphone-unsigned.ipa` |
+| Android | Android 10, 64-bit ARM, 6 GB of memory recommended | `Transcript-0.2-android.apk` |
 
 **Mac:** open the DMG and drag Transcript to Applications. It isn't notarized by Apple, so the first launch is blocked. Go to System Settings → Privacy & Security and click **Open Anyway**.
 

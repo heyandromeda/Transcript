@@ -138,3 +138,35 @@ struct ExportTests {
         for f in ExportFormat.allCases { #expect(f.contentType.preferredFilenameExtension == f.fileExtension) }
     }
 }
+
+struct AutocorrectTests {
+    private func tidy(_ s: String) -> String { Autocorrect.tidy(s, isEnglish: true, startsSentence: true) }
+
+    @Test(arguments: [
+        ("It should feel like, um, like your earlobe.", "It should feel like your earlobe."),
+        ("Um, so we left.", "So we left."), ("It was, uh.", "It was."), ("Yes. Um, okay then.", "Yes. Okay then."),
+        ("Flour, uh, water.", "Flour, water."), ("I, I think the the dog came from the from the park.", "I think the dog came from the park."),
+        ("the kitchen smells like sunday.", "The kitchen smells like Sunday."), ("The THE end", "THE end"),
+        // Meant, so left alone.
+        ("No, no, I told you you could have that that day.", "No, no, I told you you could have that that day."),
+        ("I had had enough. I did.", "I had had enough. I did."), ("It was very, very good.", "It was very, very good."),
+        ("Uh-huh, maybe.", "Uh-huh, maybe."), ("iPhone sales in may.", "iPhone sales in may."), ("Um.", ""),
+    ]) func english(_ input: String, _ expected: String) { #expect(tidy(input) == expected) }
+
+    @Test func otherLanguagesKeepTheirWords() {
+        let german = Transcript(cues: [cue("Wir treffen uns um acht."), cue("Ich denke, die die kommen, sind nett.", start: 9)])
+        #expect(Autocorrect.apply(to: german) == german)
+    }
+
+    @Test func theOriginalIsKeptAndEmptyLinesGo() {
+        let t = Transcript(cues: [cue("Um."), cue("That is, um, the the plan.", start: 5), cue("and it works.", start: 9)])
+        let r = Autocorrect.apply(to: t)
+        #expect(r.cues.map(\.text) == ["That is the plan.", "And it works."])
+        #expect(r.cues[0].recognizedText == "That is, um, the the plan." && r.cues[0].isEdited)
+        #expect(r.cues[0].start == 5 && Autocorrect.apply(to: r) == r)
+    }
+
+    @Test func isOffUntilTurnedOn() {
+        #expect(UserDefaults(suiteName: UUID().uuidString)!.bool(forKey: Preferences.autocorrectKey) == false)
+    }
+}

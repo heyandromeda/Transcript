@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage(Preferences.modelKey) private var model = SpeechModel.standard
     @AppStorage(Preferences.languageKey) private var language = ""
+    @AppStorage(Preferences.autocorrectKey) private var autocorrects = false
     private var library: ModelLibrary { .shared }
     @State private var removing: SpeechModel?
     #if os(iOS)
@@ -18,6 +19,11 @@ struct SettingsView: View {
                     ForEach(SpeechModel.available) { Text($0.name).tag($0) }
                 }
                 if model == .whisper { LanguagePicker(language: $language) }
+            }
+            Section {
+                Toggle("Autocorrect", isOn: $autocorrects)
+            } footer: {
+                Text("Tidies new transcripts: removes “um” and accidental repeats, and fixes missing capitals. You can restore any line to exactly what was heard.")
             }
             Section {
                 ForEach(SpeechModel.allCases.filter { SpeechModel.available.contains($0) || library.isInstalled($0) }) { row($0) }

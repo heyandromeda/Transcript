@@ -44,6 +44,7 @@ struct TranscriptCommands: Commands {
                 .keyboardShortcut("j", modifiers: [.command, .shift]).disabled(editor?.canMergeWithPrevious != true)
             Divider()
             Button("Restore Recognized Text") { editor?.restoreRecognizedText() }.disabled(editor?.canRestore != true)
+            Button("Autocorrect Transcript") { editor?.autocorrect() }.disabled(editor?.canExport != true)
             Divider()
             Menu("Transcribe Again With") {
                 ForEach(SpeechModel.available) { model in Button(model.name) { editor?.transcribe(with: model) } }

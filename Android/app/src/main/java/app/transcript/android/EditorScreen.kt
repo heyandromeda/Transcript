@@ -238,6 +238,7 @@ private fun EditorBar(model: AppModel, session: Session, showsTimes: Boolean, se
                     HorizontalDivider()
                     for (format in ExportFormat.entries) DropdownMenuItem({ Text("Save ${format.label}") }, { showsMenu = false; saving = format; save.launch("$title.${format.extension}") })
                     HorizontalDivider()
+                    DropdownMenuItem({ Text("Autocorrect transcript") }, { showsMenu = false; model.autocorrect(session) })
                     DropdownMenuItem({ Text(if (showsTimes) "Hide times" else "Show times") }, { showsMenu = false; setShowsTimes(!showsTimes) })
                 }
                 DropdownMenuItem({ Text("Rename") }, { showsMenu = false; isRenaming = true })

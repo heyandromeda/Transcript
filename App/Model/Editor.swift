@@ -132,7 +132,8 @@ final class Editor {
         }
         preview = []
         guard !words.isEmpty else { phase = .noSpeech; announce("No speech found"); return }
-        document.apply(Transcript(cues: CueBuilder.cues(from: words)), model: model, name: "Transcribe", undo: undo)
+        let heard = Transcript(cues: CueBuilder.cues(from: words))
+        document.apply(Preferences.autocorrects ? Autocorrect.apply(to: heard) : heard, model: model, name: "Transcribe", undo: undo)
         selection = []
         phase = .idle
         announce("Transcript ready")
@@ -261,6 +262,12 @@ final class Editor {
         beginEditing(merged, at: (previous.text as NSString).length + max(seam, 0))
     }
 
+    /// Tidies the open transcript once, as a single undo step, whatever the setting says.
+    func autocorrect() {
+        endEditing()
+        document.apply(Autocorrect.apply(to: transcript), name: "Autocorrect", undo: undo)
+    }
+
     var canRestore: Bool { transcript.cues.contains { (selection.contains($0.id) || $0.id == editing) && $0.isEdited } }
     func restoreRecognizedText() {
         let ids = selection.union(editing.map { [$0] } ?? [])
@@ -325,7 +332,9 @@ final class Editor {
 
 /// App-wide choices, shared with Settings through UserDefaults.
 enum Preferences {
-    static let modelKey = "model", languageKey = "whisperLanguage", textSizeKey = "textSize", timesKey = "showsTimes"
+    static let modelKey = "model", languageKey = "whisperLanguage", textSizeKey = "textSize", timesKey = "showsTimes", autocorrectKey = "autocorrect"
+
+    static var autocorrects: Bool { UserDefaults.standard.bool(forKey: autocorrectKey) }
 
     static var model: SpeechModel {
         let saved = UserDefaults.standard.string(forKey: modelKey).flatMap(SpeechModel.init)
