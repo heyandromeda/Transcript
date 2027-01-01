@@ -15,7 +15,7 @@
 <link rel="canonical" href="https://heyandromeda.github.io/Transcript/android/">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=7">
+<link rel="stylesheet" href="../style.css?v=8">
 </head>
 <body class="get get-android">
 <a class="skip" href="#main">Skip to content</a>
@@ -36,7 +36,30 @@
     <a class="pill solid" href="https://github.com/heyandromeda/Transcript/releases/download/v0.3.2/Transcript-0.3.2-android.apk">Download APK</a>
     <p class="needs">Needs Android 10 or later, 64-bit ARM. Version 0.3.2, 36 MB.</p>
   </div>
-  <figure class="device slab"><div class="glass"><img src="../assets/android.webp" width="900" height="2000" alt="Transcript on an Android phone, with the line being played highlighted in green."><i class="lens"></i></div></figure>
+  <div class="preview">
+    <figure class="device slab"><div class="glass"><img src="../assets/android.webp?v=2" width="900" height="2020" alt="Transcript on an Android phone, with the line being played highlighted in green."><i class="lens"></i></div></figure>
+    <p><strong>Made for foldables,</strong> starting with the next version. Works on regular phones too.</p>
+  </div>
+
+  <section class="fold fold-android" id="fold">
+    <div class="fold-stage">
+      <div class="fold-say">
+        <h2>It unfolds with your phone.</h2>
+        <p class="is-folded"><strong>Folded</strong>A phone layout, with the video on top and the words below.</p>
+        <p class="is-half"><strong>Half open</strong>Video and controls on one page, words on the other. Stand it up like a laptop, and the video goes on top.</p>
+        <p class="is-open"><strong>Unfolded</strong>Video and words side by side, with the controls below.</p>
+      </div>
+      <div class="hinge" aria-hidden="true">
+        <div class="leaf under"><i></i><i class="full"></i></div>
+        <div class="leaf cover"><div class="front"><img src="../assets/android.webp?v=2" alt=""></div><div class="back"><i></i><i class="full"></i></div></div>
+      </div>
+      <div class="states">
+        <figure><div class="device slab"><div class="glass"><img src="../assets/android.webp?v=2" width="900" height="2020" loading="lazy" alt="Transcript on a folded Android foldable, with the video above the transcript."><i class="lens"></i></div></div><figcaption>Folded</figcaption></figure>
+        <figure><div class="device duo-open"><div class="glass"><img src="../assets/android-half.webp?v=2" width="1660" height="1721" loading="lazy" alt="Transcript on a half-open Android foldable, with the video and controls on the left page and the transcript on the right."></div></div><figcaption>Half open</figcaption></figure>
+        <figure><div class="device duo-open"><div class="glass"><img src="../assets/android-open.webp?v=2" width="1660" height="1721" loading="lazy" alt="Transcript on an unfolded Android foldable, with the video beside the transcript and the controls below."></div></div><figcaption>Unfolded</figcaption></figure>
+      </div>
+    </div>
+  </section>
   <section class="install">
     <h2>How to install it</h2>
     <ol>
@@ -47,5 +70,6 @@
     <p>6 GB of memory is recommended.</p>
   </section>
 </main>
+<script src="../js/fold.js?v=2"></script>
 </body>
 </html>
