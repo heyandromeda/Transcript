@@ -141,11 +141,6 @@
   }
   let resizing; addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { size(); if (still || !playing) draw(still ? 1.35 : t); }, 120); });
 
-  /* The first buttons start the download, then show how to install it. */
-  document.querySelectorAll('[data-steps]').forEach(a => a.addEventListener('click', () => {
-    setTimeout(() => $(a.dataset.steps).scrollIntoView(), 700);
-  }));
-
   /* Exports, in the formats the apps write. */
   const ends = [3.12, 6.08, 9.68, 13.92, 15.44, 18.8, 23.76, 25.52, 28.56, 32.08, 34.64];
   const cues = lines.map((l, i) => ({ a: l.t, b: ends[i], s: l.w.map(w => w[0]).join(' ') }));
