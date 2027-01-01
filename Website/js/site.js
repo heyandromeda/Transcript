@@ -142,6 +142,12 @@
     b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) choose(tabs[(i + d + tabs.length) % tabs.length], true); };
   });
   choose(tabs[0]);
+  // Fade the bottom of the page only when the text runs past it.
+  const sheet = $('sheet'), fade = new ResizeObserver(() => {
+    const end = parseFloat(getComputedStyle(sheet).paddingTop) + $('file').offsetHeight + text.offsetHeight;
+    sheet.classList.toggle('cut-off', end > sheet.clientHeight);
+  });
+  fade.observe(sheet); fade.observe(text);
 
   if (still) return;
   gsap.registerPlugin(ScrollTrigger);
