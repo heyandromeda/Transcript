@@ -2,6 +2,7 @@ package app.transcript.android
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.provider.DocumentsContract
 import android.view.WindowManager
@@ -13,28 +14,41 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -42,7 +56,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,9 +68,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -99,17 +118,26 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Teal, from the app icon. */
+/** Colors from the person's wallpaper where Android offers them, otherwise teal from the app icon. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
-    val colors = if (isSystemInDarkTheme()) darkColorScheme(
-        primary = Color(0xFF5FDBC6), onPrimary = Color(0xFF00382F), primaryContainer = Color(0xFF005045), onPrimaryContainer = Color(0xFF7DF8E2),
-        secondaryContainer = Color(0xFF23504A), onSecondaryContainer = Color(0xFFC9EBE3),
-    ) else lightColorScheme(
-        primary = Color(0xFF006B5D), onPrimary = Color.White, primaryContainer = Color(0xFFB4F2E6), onPrimaryContainer = Color(0xFF00201B),
-        secondaryContainer = Color(0xFFCDE8E1), onSecondaryContainer = Color(0xFF07201B),
-    )
-    MaterialTheme(colorScheme = colors, content = content)
+    val context = LocalContext.current
+    val isDark = isSystemInDarkTheme()
+    val colors = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        isDark -> darkColorScheme(
+            primary = Color(0xFF5FDBC6), onPrimary = Color(0xFF00382F), primaryContainer = Color(0xFF005045), onPrimaryContainer = Color(0xFF7DF8E2),
+            secondaryContainer = Color(0xFF23504A), onSecondaryContainer = Color(0xFFC9EBE3), background = Color(0xFF0E1513), surface = Color(0xFF0E1513),
+            surfaceContainer = Color(0xFF1A211F), surfaceContainerHigh = Color(0xFF252B29), surfaceContainerHighest = Color(0xFF303634), surfaceBright = Color(0xFF343B38),
+        )
+        else -> lightColorScheme(
+            primary = Color(0xFF006B5D), onPrimary = Color.White, primaryContainer = Color(0xFFB4F2E6), onPrimaryContainer = Color(0xFF00201B),
+            secondaryContainer = Color(0xFFCDE8E1), onSecondaryContainer = Color(0xFF07201B), background = Color(0xFFF4FBF8), surface = Color(0xFFF4FBF8),
+            surfaceContainer = Color(0xFFE9EFEC), surfaceContainerHigh = Color(0xFFE3EAE7), surfaceContainerHighest = Color(0xFFDDE4E1), surfaceBright = Color(0xFFF4FBF8),
+        )
+    }
+    MaterialExpressiveTheme(colorScheme = colors, motionScheme = MotionScheme.expressive(), content = content)
 }
 
 /** The system's file picker, opened at the device's videos. */
@@ -131,7 +159,7 @@ fun RenameDialog(title: String, onClose: () -> Unit, onRename: (String) -> Unit)
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HomeScreen(model: AppModel) {
     // Not the photo picker: it hides the file's name, which the transcript is named after.
@@ -144,13 +172,17 @@ private fun HomeScreen(model: AppModel) {
     var deleting by remember { mutableStateOf<Document?>(null) }
     var renaming by remember { mutableStateOf<Document?>(null) }
 
+    val page = MaterialTheme.colorScheme.surfaceContainer
+    val columns = if (isWide()) 2 else 1
+    val isBook = separatingFold()?.isBook == true
+
     Scaffold(
-        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection), containerColor = page,
         topBar = {
-            LargeTopAppBar(title = { Text("Transcript") }, scrollBehavior = scroll, actions = {
-                IconButton({ files.launch(arrayOf("video/*", "audio/*")) }) { Icon(painterResource(R.drawable.ic_folder), "Choose from files") }
+            LargeTopAppBar(title = { Text("Transcript") }, scrollBehavior = scroll, colors = TopAppBarDefaults.topAppBarColors(containerColor = page, scrolledContainerColor = page), actions = {
                 IconButton({ showsMenu = true }) { Icon(painterResource(R.drawable.ic_more), "More") }
                 DropdownMenu(showsMenu, { showsMenu = false }) {
+                    DropdownMenuItem({ Text("Choose from files") }, { showsMenu = false; files.launch(arrayOf("video/*", "audio/*")) }, leadingIcon = { Icon(painterResource(R.drawable.ic_folder), null) })
                     DropdownMenuItem({ Text("Settings") }, { showsMenu = false; showsSettings = true })
                     DropdownMenuItem({ Text("About") }, { showsMenu = false; showsAbout = true })
                 }
@@ -159,33 +191,34 @@ private fun HomeScreen(model: AppModel) {
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { videos.launch(arrayOf("video/*")) },
-                icon = { Icon(painterResource(R.drawable.ic_add), null) }, text = { Text("Choose a video") },
+                // The button hides its text from screen readers, so the icon carries the label.
+                icon = { Icon(painterResource(R.drawable.ic_add), "Choose a video") }, text = { Text("Choose a video") },
             )
         },
     ) { padding ->
         if (model.documents.isEmpty()) {
-            Column(Modifier.fillMaxSize().padding(padding).padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-                Text("No transcripts yet", style = MaterialTheme.typography.titleLarge)
-                Text("Choose a video to turn its speech into text. Everything stays on this device.", Modifier.padding(top = 8.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            // On a half-open phone, the message takes the right page rather than sitting in the fold.
+            Row(Modifier.fillMaxSize().padding(padding)) {
+                if (isBook) Spacer(Modifier.weight(1f))
+                Column(Modifier.weight(1f).fillMaxHeight().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                    Box(Modifier.size(112.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()), Alignment.Center) { QuoteMark(Modifier.size(52.dp)) }
+                    Text("No transcripts yet", Modifier.padding(top = 24.dp), style = MaterialTheme.typography.headlineSmall)
+                    Text("Choose a video to turn its speech into text. Everything stays on this device.", Modifier.padding(top = 8.dp).widthIn(max = 320.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                }
             }
         } else {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 96.dp)) {
-                items(model.documents, key = { it.id }) { document ->
-                    val date = remember(document.created) { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(document.created)) }
-                    var showsActions by remember { mutableStateOf(false) }
-                    Box {
-                        ListItem(
-                            headlineContent = { Text(document.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                            supportingContent = { Text(if (document.duration > 0) "$date · ${Timecode.short(document.duration)}" else date) },
-                            modifier = Modifier.combinedClickable(onLongClickLabel = "More", onLongClick = { showsActions = true }) { model.open(document) },
-                        )
-                        DropdownMenu(showsActions, { showsActions = false }, offset = DpOffset(16.dp, 0.dp)) {
-                            DropdownMenuItem({ Text("Rename") }, { showsActions = false; renaming = document })
-                            DropdownMenuItem({ Text("Delete") }, { showsActions = false; deleting = document })
-                        }
-                    }
+            val count = model.documents.size
+            // Two even columns divide at the fold.
+            LazyVerticalGrid(
+                GridCells.Fixed(columns), Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding() + 8.dp, bottom = padding.calculateBottomPadding() + 104.dp),
+                verticalArrangement = Arrangement.spacedBy(if (columns == 1) 2.dp else 12.dp), horizontalArrangement = Arrangement.spacedBy(24.dp),
+            ) {
+                itemsIndexed(model.documents, key = { _, it -> it.id }) { index, document ->
+                    val top = if (columns > 1 || index == 0) 24.dp else 6.dp
+                    val bottom = if (columns > 1 || index == count - 1) 24.dp else 6.dp
+                    DocumentCard(document, RoundedCornerShape(top, top, bottom, bottom), { model.open(document) }, { renaming = document }, { deleting = document })
                 }
             }
         }
@@ -225,5 +258,30 @@ private fun HomeScreen(model: AppModel) {
             text = { LazyColumn { items(licenses.split("\n\n")) { Text(it, Modifier.padding(bottom = 12.dp), style = MaterialTheme.typography.bodySmall) } } },
             confirmButton = { TextButton({ showsAbout = false }) { Text("Done") } },
         )
+    }
+}
+
+/** One transcript. Neighbors share a group: large corners at its ends, small ones between. */
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun DocumentCard(document: Document, shape: Shape, onOpen: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
+    val date = remember(document.created) { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(document.created)) }
+    var showsActions by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surfaceBright)
+                .combinedClickable(onLongClickLabel = "More", onLongClick = { showsActions = true }, onClick = onOpen).padding(16.dp),
+            Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(44.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()), Alignment.Center) { QuoteMark(Modifier.size(20.dp)) }
+            Column(Modifier.weight(1f)) {
+                Text(document.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(if (document.duration > 0) "$date · ${Timecode.short(document.duration)}" else date, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        DropdownMenu(showsActions, { showsActions = false }, offset = DpOffset(16.dp, 0.dp)) {
+            DropdownMenuItem({ Text("Rename") }, { showsActions = false; onRename() })
+            DropdownMenuItem({ Text("Delete") }, { showsActions = false; onDelete() })
+        }
     }
 }

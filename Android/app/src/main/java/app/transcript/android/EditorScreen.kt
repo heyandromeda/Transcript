@@ -3,41 +3,47 @@ package app.transcript.android
 import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
+import android.view.LayoutInflater
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -56,12 +62,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -84,8 +94,8 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
-import kotlinx.coroutines.delay
 import java.io.File
+import kotlinx.coroutines.delay
 
 /** The line being typed in, and where the cursor should start. */
 private data class Editing(val id: String, val offset: Int)
@@ -145,35 +155,36 @@ fun EditorScreen(model: AppModel, session: Session) {
 
     Scaffold(
         topBar = { EditorBar(model, session, showsTimes, { showsTimes = it }) { focus.clearFocus(); model.close() } },
-        bottomBar = {
-            if (mediaIsMissing) {
-                Surface(tonalElevation = 3.dp) {
-                    Text("The original recording can’t be found. You can still edit and share the transcript.", Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp))
-                }
-            } else if (length > 0) {
-                Surface(tonalElevation = 3.dp) {
-                    Row(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconButton({
-                            if (isPlaying) player.pause() else { focus.clearFocus(); if (player.playbackState == Player.STATE_ENDED) player.seekTo(0); player.play() }
-                        }) { Icon(painterResource(if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play), if (isPlaying) "Pause" else "Play") }
-                        Slider(position.toFloat().coerceIn(0f, length.toFloat()), { seek(it.toLong()) }, Modifier.weight(1f).semantics { contentDescription = "Playback position" },
-                            valueRange = 0f..length.toFloat())
-                        Text("${Timecode.short(position / 1000.0)} / ${Timecode.short(length / 1000.0)}", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelMedium)
+    ) { padding ->
+        val shape = videoShape
+        // The keyboard and a video leave a narrow screen no room for the text being edited.
+        val hidesVideo = WindowInsets.isImeVisible && !isWide()
+        PlayerLayout(
+            shape.takeUnless { hidesVideo }, Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(),
+            video = {
+                AndroidView({ (LayoutInflater.from(it).inflate(R.layout.player, null) as PlayerView).apply { this.player = player } }, Modifier.clip(MaterialTheme.shapes.extraLarge))
+            },
+            controls = {
+                if (mediaIsMissing) {
+                    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                        Text("The original recording can’t be found. You can still edit and share the transcript.", Modifier.padding(16.dp))
+                    }
+                } else if (length > 0) {
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp) {
+                        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            FilledIconButton({
+                                if (isPlaying) player.pause() else { focus.clearFocus(); if (player.playbackState == Player.STATE_ENDED) player.seekTo(0); player.play() }
+                            }, Modifier.size(48.dp)) { Icon(painterResource(if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play), if (isPlaying) "Pause" else "Play") }
+                            Slider(position.toFloat().coerceIn(0f, length.toFloat()), { seek(it.toLong()) }, Modifier.weight(1f).padding(start = 12.dp).semantics { contentDescription = "Playback position" },
+                                valueRange = 0f..length.toFloat())
+                            Text("${Timecode.short(position / 1000.0)} / ${Timecode.short(length / 1000.0)}", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelLarge)
+                        }
                     }
                 }
-            }
-        },
-    ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            val shape = videoShape
-            // The keyboard and a video leave no room for the text being edited.
-            if (shape != null && !WindowInsets.isImeVisible) {
-                Box(Modifier.fillMaxWidth().heightIn(max = 260.dp), Alignment.Center) {
-                    AndroidView({ PlayerView(it).apply { useController = false; setShutterBackgroundColor(android.graphics.Color.TRANSPARENT); this.player = player } }, Modifier.aspectRatio(shape))
-                }
-            }
+            },
+        ) {
             if (transcript.cues.isNotEmpty() && phase == Phase.Idle) {
-                LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(vertical = 8.dp)) {
+                LazyColumn(Modifier.fillMaxSize().fadeUnderControls(), list, contentPadding = PaddingValues(top = 4.dp, bottom = if (separatingFold() == null) 104.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     itemsIndexed(transcript.cues, key = { _, cue -> cue.id }) { index, cue ->
                         CueRow(
                             cue, isActive = cue.id == active, showsTime = showsTimes, isFirst = index == 0, cursor = editing?.takeIf { it.id == cue.id }?.offset,
@@ -199,6 +210,8 @@ private fun EditorBar(model: AppModel, session: Session, showsTimes: Boolean, se
     val context = LocalContext.current
     var showsMenu by remember { mutableStateOf(false) }
     var isRenaming by remember { mutableStateOf(false) }
+    var isExporting by remember { mutableStateOf(false) }
+    var exportFormat by rememberSaveable { mutableStateOf(ExportFormat.entries.first()) }
     var saving by remember { mutableStateOf<ExportFormat?>(null) }
     val title = session.document.title
     val hasText = session.document.transcript.cues.isNotEmpty() && !session.phase.isWorking
@@ -226,17 +239,15 @@ private fun EditorBar(model: AppModel, session: Session, showsTimes: Boolean, se
         title = { Text(title, Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClickLabel = "Rename") { isRenaming = true }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = { IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), "Back") } },
         actions = {
-            if (hasText) {
+            // Only once there's something to undo, so an untouched transcript stays calm.
+            if (hasText && (session.undo.isNotEmpty() || session.redo.isNotEmpty())) {
                 IconButton({ model.undo(session) }, enabled = session.undo.isNotEmpty()) { Icon(painterResource(R.drawable.ic_undo), "Undo") }
                 IconButton({ model.redo(session) }, enabled = session.redo.isNotEmpty()) { Icon(painterResource(R.drawable.ic_redo), "Redo") }
             }
+            if (hasText) IconButton({ isExporting = true }) { Icon(painterResource(R.drawable.ic_share), "Export") }
             IconButton({ showsMenu = true }) { Icon(painterResource(R.drawable.ic_more), "More") }
             DropdownMenu(showsMenu, { showsMenu = false }) {
                 if (hasText) {
-                    for (format in ExportFormat.entries) DropdownMenuItem({ Text("Share ${format.label}") }, { showsMenu = false; share(format) })
-                    HorizontalDivider()
-                    for (format in ExportFormat.entries) DropdownMenuItem({ Text("Save ${format.label}") }, { showsMenu = false; saving = format; save.launch("$title.${format.extension}") })
-                    HorizontalDivider()
                     DropdownMenuItem({ Text("Autocorrect transcript") }, { showsMenu = false; model.autocorrect(session) })
                     DropdownMenuItem({ Text(if (showsTimes) "Hide times" else "Show times") }, { showsMenu = false; setShowsTimes(!showsTimes) })
                 }
@@ -246,6 +257,20 @@ private fun EditorBar(model: AppModel, session: Session, showsTimes: Boolean, se
         },
     )
     if (isRenaming) RenameDialog(title, { isRenaming = false }) { model.rename(session, it) }
+    // On a half-open phone the sheet stays on the right page, clear of the fold.
+    val page = separatingFold()?.takeIf { it.isBook }?.let { with(LocalDensity.current) { it.bounds.right.toDp() } } ?: 0.dp
+    if (isExporting) ModalBottomSheet({ isExporting = false }, Modifier.padding(start = page)) {
+        Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
+            Text("Export", style = MaterialTheme.typography.headlineSmall)
+            FlowRow(Modifier.padding(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (format in ExportFormat.entries) FilterChip(format == exportFormat, { exportFormat = format }, { Text(format.label) })
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FilledTonalButton({ isExporting = false; saving = exportFormat; save.launch("$title.${exportFormat.extension}") }, Modifier.weight(1f)) { Text("Save") }
+                Button({ isExporting = false; share(exportFormat) }, Modifier.weight(1f)) { Text("Share") }
+            }
+        }
+    }
 }
 
 @kotlin.OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -256,14 +281,14 @@ private fun CueRow(
     onDelete: () -> Unit, onRestore: () -> Unit, onDone: () -> Unit,
 ) {
     var showsMenu by remember { mutableStateOf(false) }
-    val background = if (isActive) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+    val background by animateColorAsState(if (isActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0f), label = "line")
     val style = MaterialTheme.typography.bodyLarge.copy(color = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(12.dp)).background(background)) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(16.dp)).background(background)) {
         if (showsTime) {
             Text(
                 (if (cue.startIsEstimated) "~" else "") + Timecode.short(cue.start),
                 Modifier.clickable(onClickLabel = "Play from here", onClick = onPlay).width(64.dp).padding(vertical = 12.dp).padding(end = 8.dp),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, maxLines = 1,
+                style = MaterialTheme.typography.bodyMedium, color = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, maxLines = 1,
             )
         }
         Box(Modifier.weight(1f)) {
@@ -314,51 +339,81 @@ private fun CueField(cue: Cue, cursor: Int, style: androidx.compose.ui.text.Text
     )
 }
 
+/** Lines fade out before they pass under the floating controls. On a half-open phone nothing floats over them. */
+@Composable
+private fun Modifier.fadeUnderControls(): Modifier {
+    val surface = MaterialTheme.colorScheme.surface
+    if (separatingFold() != null) return this
+    return drawWithContent {
+        drawContent()
+        val top = size.height - 104.dp.toPx()
+        drawRect(Brush.verticalGradient(listOf(surface.copy(alpha = 0f), surface), top, size.height - 48.dp.toPx()), Offset(0f, top))
+    }
+}
+
 /** Everything between choosing a file and having a transcript. */
 @Composable
 private fun Status(model: AppModel, session: Session) {
     val phase = session.phase
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().padding(24.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
-            when (phase) {
-                Phase.Idle, Phase.NoSpeech -> {
-                    if (phase == Phase.NoSpeech || session.document.isTranscribed) Text("No speech found.")
-                    Button({ model.transcribe(session) }) { Text(if (session.document.isTranscribed) "Try again" else "Transcribe") }
-                }
-                Phase.NeedsModel -> {
-                    Text("${Model.NAME} needs to be downloaded once. After that, everything works offline. It understands English and 24 other European languages.", textAlign = TextAlign.Center)
-                    Button({ model.downloadAndTranscribe(session) }) { Text("Download (${Model.size / 1_000_000} MB)") }
-                }
-                is Phase.Failed -> {
-                    Text(phase.message, textAlign = TextAlign.Center)
-                    // Files already downloaded are kept, so this carries on from there.
-                    Button({ if (model.isModelInstalled) model.transcribe(session) else model.downloadAndTranscribe(session) }) { Text("Try again") }
-                }
-                is Phase.Downloading -> Progress("Downloading ${Model.NAME}…", phase.fraction)
-                is Phase.Preparing -> Progress("Preparing audio…", phase.fraction)
-                Phase.Waiting -> Progress("Waiting for another transcription…", null)
-                Phase.Loading -> Progress("Loading ${Model.NAME}…", null)
-                is Phase.Transcribing -> Progress("Transcribing…", phase.fraction)
+    val preview = session.preview
+    if (phase.isWorking && preview.isNotEmpty()) {
+        Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, bottom = 8.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+                QuoteLoader(Modifier.size(36.dp))
+                Text(phase.label + phase.percent, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                TextButton({ model.cancel(session) }) { Text("Cancel") }
             }
-            if (phase.isWorking) TextButton({ model.cancel(session) }) { Text("Cancel") }
-        }
-        val preview = session.preview
-        val list = rememberLazyListState()
-        LaunchedEffect(preview.size) { if (preview.isNotEmpty()) list.animateScrollToItem(preview.size - 1) }
-        LazyColumn(Modifier.fillMaxSize(), list) {
-            itemsIndexed(preview) { i, cue ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(12.dp))
-                    .background(if (i == preview.lastIndex) MaterialTheme.colorScheme.primaryContainer else Color.Transparent).padding(vertical = 11.dp)) {
-                    Text(Timecode.short(cue.start), Modifier.width(64.dp).padding(end = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, style = MaterialTheme.typography.bodyMedium)
-                    Text(cue.text, Modifier.weight(1f).padding(horizontal = 8.dp))
+            val list = rememberLazyListState()
+            LaunchedEffect(preview.size) { list.animateScrollToItem(preview.size - 1) }
+            LazyColumn(Modifier.fillMaxSize().fadeUnderControls(), list, contentPadding = PaddingValues(bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                itemsIndexed(preview) { i, cue ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(16.dp))
+                        .background(if (i == preview.lastIndex) MaterialTheme.colorScheme.primaryContainer else Color.Transparent).padding(vertical = 11.dp)) {
+                        Text(Timecode.short(cue.start), Modifier.width(64.dp).padding(end = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, style = MaterialTheme.typography.bodyMedium)
+                        Text(cue.text, Modifier.weight(1f).padding(horizontal = 8.dp))
+                    }
                 }
+            }
+        }
+        return
+    }
+    Column(Modifier.fillMaxSize().padding(horizontal = 32.dp).padding(bottom = 88.dp), Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+        when (phase) {
+            Phase.Idle, Phase.NoSpeech -> {
+                if (phase == Phase.NoSpeech || session.document.isTranscribed) Text("No speech found.")
+                Button({ model.transcribe(session) }) { Text(if (session.document.isTranscribed) "Try again" else "Transcribe") }
+            }
+            Phase.NeedsModel -> {
+                Text("${Model.NAME} needs to be downloaded once. After that, everything works offline. It understands English and 24 other European languages.", Modifier.widthIn(max = 420.dp), textAlign = TextAlign.Center)
+                Button({ model.downloadAndTranscribe(session) }) { Text("Download (${Model.size / 1_000_000} MB)") }
+            }
+            is Phase.Failed -> {
+                Text(phase.message, textAlign = TextAlign.Center)
+                // Files already downloaded are kept, so this carries on from there.
+                Button({ if (model.isModelInstalled) model.transcribe(session) else model.downloadAndTranscribe(session) }) { Text("Try again") }
+            }
+            else -> {
+                QuoteLoader(Modifier.size(96.dp))
+                Text(phase.label + phase.percent, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+                FilledTonalButton({ model.cancel(session) }) { Text("Cancel") }
             }
         }
     }
 }
 
-@Composable
-private fun Progress(label: String, fraction: Double?) {
-    Text(if (fraction != null) "$label ${(fraction * 100).toInt()}%" else label)
-    if (fraction != null) LinearProgressIndicator({ fraction.toFloat() }, Modifier.fillMaxWidth()) else LinearProgressIndicator(Modifier.fillMaxWidth())
+private val Phase.label get() = when (this) {
+    is Phase.Downloading -> "Downloading ${Model.NAME}…"
+    is Phase.Preparing -> "Preparing audio…"
+    Phase.Waiting -> "Waiting for another transcription…"
+    Phase.Loading -> "Loading ${Model.NAME}…"
+    is Phase.Transcribing -> "Transcribing…"
+    else -> ""
 }
+
+/** Shown only when the real progress is known. */
+private val Phase.percent get() = when (this) {
+    is Phase.Downloading -> fraction
+    is Phase.Preparing -> fraction
+    is Phase.Transcribing -> fraction
+    else -> null
+}?.let { " ${(it * 100).toInt()}%" } ?: ""

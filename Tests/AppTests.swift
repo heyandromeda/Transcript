@@ -148,4 +148,15 @@ struct MediaTests {
         let text = e.transcript.cues.map(\.text).joined(separator: " ").lowercased()
         #expect(text.contains("bricks") && text.contains("food"))
     }
+
+    /// What happens after a crash: the slower route must work, and the next run must go back to normal.
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: ModelLibrary.folder(for: .whisper).path)))
+    func whisperRecoversAfterAnUnfinishedRun() async throws {
+        UserDefaults.standard.set(true, forKey: WhisperEngine.unfinishedKey)
+        defer { UserDefaults.standard.removeObject(forKey: WhisperEngine.unfinishedKey) }
+        let engine = try await WhisperEngine(folder: ModelLibrary.folder(for: .whisper))
+        let words = try await engine.transcribe(speech, language: "en") { _ in }
+        #expect(words.map(\.text).joined().lowercased().contains("bricks"))
+        #expect(!UserDefaults.standard.bool(forKey: WhisperEngine.unfinishedKey))
+    }
 }

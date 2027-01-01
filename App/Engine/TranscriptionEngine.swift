@@ -1,3 +1,4 @@
+import CoreML
 import FluidAudio
 import Foundation
 import WhisperKit
@@ -134,16 +135,30 @@ struct ParakeetEngine: TranscriptionEngine {
 final class WhisperEngine: TranscriptionEngine, @unchecked Sendable {
     // Only touched from TranscriptionQueue, which runs one job at a time.
     private let whisper: WhisperKit
+    /// Left set only if the app closed in the middle of a transcription.
+    static let unfinishedKey = "whisperUnfinished"
 
     init(folder: URL) async throws {
         whisper = try await WhisperKit(WhisperKitConfig(
             modelFolder: folder.path, tokenizerFolder: folder,
             // The Neural Engine can take many minutes to prepare these models, on Macs and older iPhones alike.
-            computeOptions: ModelComputeOptions(melCompute: .cpuAndGPU, audioEncoderCompute: .cpuAndGPU, textDecoderCompute: .cpuAndGPU),
+            computeOptions: ModelComputeOptions(melCompute: .cpuAndGPU, audioEncoderCompute: Self.encoderUnits, textDecoderCompute: .cpuAndGPU),
             verbose: false, logLevel: .error, prewarm: false, load: true, download: false))
     }
 
+    /// On a Mac that's nearly out of memory, Core ML crashes the app from the GPU and gives no error to catch.
+    /// So after a transcription that never finished, the next one uses the slower but steadier CPU.
+    private static var encoderUnits: MLComputeUnits {
+        #if os(macOS)
+        UserDefaults.standard.bool(forKey: unfinishedKey) ? .cpuOnly : .cpuAndGPU
+        #else
+        .cpuAndGPU
+        #endif
+    }
+
     func transcribe(_ audio: URL, language: String?, update: @escaping @Sendable (EngineUpdate) -> Void) async throws -> [Word] {
+        UserDefaults.standard.set(true, forKey: Self.unfinishedKey)
+        defer { UserDefaults.standard.removeObject(forKey: Self.unfinishedKey) }
         let samples = try AudioProcessor.loadAudioAsFloatArray(fromPath: audio.path)
         guard samples.count >= 1600 else { return [] }
         let duration = Double(samples.count) / 16000

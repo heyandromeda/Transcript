@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		060BAF865902C10717A2FFE6 /* MediaReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCA3DD06ABDABB5AA39D8DC4 /* MediaReader.swift */; };
 		0802EFA62291E5356498C976 /* WorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5642AF6597C50570FD06AEA3 /* WorkspaceView.swift */; };
+		0A00F902C93397607EAB0D08 /* QuoteLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D412B1EEBA5A1795FCA1DC5 /* QuoteLoader.swift */; };
 		0C395085ACB9CD46206021B5 /* InteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 183576D45C5EF1DEE8F3D459 /* InteractionTests.swift */; };
 		0D111C5C64EB3835408BDE65 /* ModelLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBDC037A7DC9DFB30FA7926 /* ModelLibrary.swift */; };
 		10E2DAA0F28A8E8E047D210A /* TranscriptWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10DDFEADA8A3F97C9CD85545 /* TranscriptWindow.swift */; };
@@ -61,6 +62,7 @@
 		BFF191757B70392B377826E5 /* TransportBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFFB9D4D4697084453AB4BCD /* TransportBar.swift */; };
 		C61A660F7E7D84323FF4096A /* TranscriptWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10DDFEADA8A3F97C9CD85545 /* TranscriptWindow.swift */; };
 		CACD0D55A1570DAF49B58B98 /* TranscriptDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A57049E28B0B7DFAFF2B5E1 /* TranscriptDocument.swift */; };
+		D2DB883D83C7F5A4E0CEC889 /* QuoteLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D412B1EEBA5A1795FCA1DC5 /* QuoteLoader.swift */; };
 		D901F7B39D6ABE60447814B9 /* PhoneViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D46A5FE40E3EA7D309202848 /* PhoneViews.swift */; };
 		DC82C6AB5946D4E85607F7BC /* TranscriptionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A8316A7288ABFB7CB99540 /* TranscriptionEngine.swift */; };
 		DE16302B1456BCED0785222F /* TranscriptionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A8316A7288ABFB7CB99540 /* TranscriptionEngine.swift */; };
@@ -106,6 +108,7 @@
 		7F84B301A7F2BF914809FC27 /* TranscriptTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TranscriptTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7FBDC037A7DC9DFB30FA7926 /* ModelLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelLibrary.swift; sourceTree = "<group>"; };
 		85C33CAD7076FB3AC97D1B8F /* Transcript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transcript.swift; sourceTree = "<group>"; };
+		8D412B1EEBA5A1795FCA1DC5 /* QuoteLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuoteLoader.swift; sourceTree = "<group>"; };
 		8F7BF4B06C57A8565C0AE6B8 /* TranscriptCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptCommands.swift; sourceTree = "<group>"; };
 		A9D0C806D5921955C98B5AA9 /* TranscriptPhone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TranscriptPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AE59E82AACF432991596E62D /* CueBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueBuilder.swift; sourceTree = "<group>"; };
@@ -260,6 +263,7 @@
 			children = (
 				188E32B3711363DE91259651 /* CueList.swift */,
 				E336098A86B04E2B7089D92A /* CueTextField.swift */,
+				8D412B1EEBA5A1795FCA1DC5 /* QuoteLoader.swift */,
 				55252F625D9659A40AB83936 /* SettingsView.swift */,
 				8F7BF4B06C57A8565C0AE6B8 /* TranscriptCommands.swift */,
 				10DDFEADA8A3F97C9CD85545 /* TranscriptWindow.swift */,
@@ -430,6 +434,7 @@
 				D901F7B39D6ABE60447814B9 /* PhoneViews.swift in Sources */,
 				7487BCD5A81142CC00755C90 /* Platform.swift in Sources */,
 				12359C6C84C0096D5BD1FFB3 /* Playback.swift in Sources */,
+				D2DB883D83C7F5A4E0CEC889 /* QuoteLoader.swift in Sources */,
 				BFBCC372A856184F67858B8E /* SettingsView.swift in Sources */,
 				2470BCAC4559877E7384C00D /* SpeechModel.swift in Sources */,
 				3269175DA75307725D979BAB /* Transcript.swift in Sources */,
@@ -472,6 +477,7 @@
 				71550DC822EE1C51B1F6D667 /* PhoneViews.swift in Sources */,
 				17C7BDE47A5BDC0B7D8BEA52 /* Platform.swift in Sources */,
 				139CBF54CAE4ED0ADEAA2181 /* Playback.swift in Sources */,
+				0A00F902C93397607EAB0D08 /* QuoteLoader.swift in Sources */,
 				EA1FCB0B97600836958CC5FB /* SettingsView.swift in Sources */,
 				6A207F5ADA0FF849AAD1FBB6 /* SpeechModel.swift in Sources */,
 				BBEE3B4C530E964C22893C6A /* Transcript.swift in Sources */,
@@ -536,13 +542,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				INFOPLIST_FILE = "App/Phone-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.3.2;
+				MARKETING_VERSION = 0.3.3;
 				PRODUCT_BUNDLE_IDENTIFIER = app.transcript.ios;
 				PRODUCT_MODULE_NAME = TranscriptApp;
 				PRODUCT_NAME = Transcript;
@@ -617,13 +623,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/Transcript.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.3.2;
+				MARKETING_VERSION = 0.3.3;
 				PRODUCT_BUNDLE_IDENTIFIER = app.transcript.mac;
 				PRODUCT_MODULE_NAME = TranscriptApp;
 				SDKROOT = macosx;
@@ -636,13 +642,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/Transcript.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.3.2;
+				MARKETING_VERSION = 0.3.3;
 				PRODUCT_BUNDLE_IDENTIFIER = app.transcript.mac;
 				PRODUCT_MODULE_NAME = TranscriptApp;
 				SDKROOT = macosx;
@@ -655,13 +661,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				INFOPLIST_FILE = "App/Phone-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.3.2;
+				MARKETING_VERSION = 0.3.3;
 				PRODUCT_BUNDLE_IDENTIFIER = app.transcript.ios;
 				PRODUCT_MODULE_NAME = TranscriptApp;
 				PRODUCT_NAME = Transcript;

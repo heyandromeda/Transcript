@@ -142,7 +142,7 @@ struct StatusView: View {
 
     @ViewBuilder private var status: some View {
         VStack(spacing: 12) {
-            Text(editor.document.media?.name ?? "").font(.headline).lineLimit(2).truncationMode(.middle)
+            if !isCompact { Text(editor.document.media?.name ?? "").font(.headline).lineLimit(2).truncationMode(.middle) }
             switch editor.phase {
             case .idle:
                 Button("Transcribe") { editor.transcribe() }.buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
@@ -176,11 +176,24 @@ struct StatusView: View {
         }
     }
 
+    /// The percentage appears only when the real progress is known.
     @ViewBuilder private func working(_ title: LocalizedStringKey, _ fraction: Double? = nil) -> some View {
-        ProgressView(value: fraction) { Text(title) } currentValueLabel: {
-            if let fraction { Text(fraction, format: .percent.precision(.fractionLength(0))).monospacedDigit() }
+        let label = VStack(alignment: isCompact ? .leading : .center, spacing: 2) {
+            Text(title).multilineTextAlignment(isCompact ? .leading : .center)
+            if let fraction { Text(fraction, format: .percent.precision(.fractionLength(0))).monospacedDigit().foregroundStyle(.secondary) }
         }
-        .progressViewStyle(.linear)
-        Button("Cancel", role: .cancel) { editor.cancel() }.keyboardShortcut(.cancelAction)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.updatesFrequently)
+        let cancel = Button("Cancel", role: .cancel) { editor.cancel() }.keyboardShortcut(.cancelAction)
+        if isCompact {
+            HStack(spacing: 14) { QuoteLoader(size: 34); label; Spacer(); cancel }
+        } else {
+            QuoteLoader().padding(.bottom, 4)
+            label
+            cancel
+        }
     }
+
+    /// Once words start to appear, the status makes room for them.
+    private var isCompact: Bool { !editor.preview.isEmpty }
 }
