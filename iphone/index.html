@@ -15,7 +15,7 @@
 <link rel="canonical" href="https://heyandromeda.github.io/Transcript/iphone/">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=5">
+<link rel="stylesheet" href="../style.css?v=6">
 </head>
 <body class="get get-iphone">
 <a class="skip" href="#main">Skip to content</a>
@@ -36,7 +36,33 @@
     <a class="pill solid" href="https://github.com/heyandromeda/Transcript/releases/download/v0.3.1/Transcript-0.3.1-iphone-unsigned.ipa">Download IPA</a>
     <p class="needs">Needs iOS 27. Version 0.3.1, 8.7 MB.</p>
   </div>
-  <figure class="device duo"><div class="glass"><img src="../assets/iphone.webp" width="1118" height="1627" alt="Transcript on an iPhone Duo, showing a video called Grandma’s bread above its timed transcript."></div></figure>
+  <div class="preview">
+    <figure class="device duo"><div class="glass"><img src="../assets/iphone.webp" width="1118" height="1627" alt="Transcript on an iPhone Duo, showing a video called Grandma’s bread above its timed transcript."></div></figure>
+    <p><strong>Optimized for iPhone Duo.</strong> Works on regular iPhones too.</p>
+  </div>
+
+  <section class="fold" id="fold">
+    <div class="fold-stage">
+      <div class="fold-say">
+        <h2>Open it up for more room.</h2>
+        <p class="is-folded"><strong>Folded</strong>The video sits above the text, so you can read along on the small screen.</p>
+        <p class="is-open"><strong>Unfolded</strong>The video moves beside the text, and most sentences fit on one line.</p>
+      </div>
+      <div class="hinge" aria-hidden="true">
+        <div class="leaf under"><i></i></div>
+        <div class="leaf cover"><div class="front"><img src="../assets/iphone.webp" alt=""></div><div class="back"><i></i></div></div>
+      </div>
+      <div class="states">
+        <figure><div class="device duo"><div class="glass"><img src="../assets/iphone.webp" width="1118" height="1627" loading="lazy" alt="Transcript on a folded iPhone Duo, with the video above the transcript."></div></div><figcaption>Folded</figcaption></figure>
+        <figure><div class="device duo-open"><div class="glass"><img src="../assets/iphone-open.webp" width="2000" height="1407" loading="lazy" alt="Transcript on an unfolded iPhone Duo, with the video on the left and the transcript on the right."></div></div><figcaption>Unfolded</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="regular">
+    <h2>No Duo? No problem.</h2>
+    <p>Transcript also works on a normal iPhone. All it needs is iOS 27.</p>
+  </section>
   <section class="install">
     <h2>How to install it</h2>
     <ol>
@@ -47,5 +73,6 @@
     <p>With a free Apple Account, the app has to be signed again every 7 days. iPhones with 4 GB of memory use a smaller model, which can miss an “um.”</p>
   </section>
 </main>
+<script src="../js/fold.js?v=1"></script>
 </body>
 </html>
