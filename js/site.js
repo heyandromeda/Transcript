@@ -5,62 +5,91 @@
   const $ = id => document.getElementById(id);
   const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
-  /* The voice: fine threads that carry the recording's real loudness.
-     Sound arrives from the right, is heard at the centre, and settles as it leaves. */
+  /* The voice, between the app icon's own quote marks. Flat shapes, layered like glass.
+     The marks stay still; only the waveform moves.
+     Bars carry the recording's real loudness: they wait small, then spring up when heard. */
   const canvas = $('wave'), ctx = canvas.getContext('2d');
-  let W = 0, H = 0, threads = 0, swell = 0;
+  const MARK = new Path2D('M898 440A264 264 0 1 0 570.6 696.3C581.2 735.7 554.8 777.9 502 809.6C470.3 829.4 483.5 870.3 523.1 866.4C744.9 846.6 898 667 898 440Z');
+  const loop = length + .6, count = Math.round(loop / .085), gap = loop / count;
+  let W = 0, H = 0;
 
   const levelAt = t => {
-    t = ((t % length) + length) % length;
-    const p = t * rate, i = Math.floor(p), a = levels[i % levels.length], b = levels[(i + 1) % levels.length];
+    t = ((t % loop) + loop) % loop;
+    const p = t * rate, i = Math.floor(p), a = levels[i] || 0, b = levels[i + 1] || 0;
     return a + (b - a) * (p - i);
   };
-  // A little smoothing across time turns syllables into swells.
-  const soft = t => (levelAt(t - .09) + 2 * levelAt(t - .04) + 3 * levelAt(t) + 2 * levelAt(t + .04) + levelAt(t + .09)) / 9;
+  const soft = t => (levelAt(t - .05) + 2 * levelAt(t) + levelAt(t + .05)) / 4;
+  const clamp = v => Math.max(0, Math.min(1, v)), ease = v => (v = clamp(v)) * v * (3 - 2 * v);
 
   function size() {
-    const ratio = Math.min(devicePixelRatio || 1, 1.75), box = canvas.getBoundingClientRect();
-    W = box.width; H = box.height; threads = W < 700 ? 16 : 30;
+    const ratio = Math.min(devicePixelRatio || 1, 2), box = canvas.getBoundingClientRect();
+    W = box.width; H = box.height;
     canvas.width = W * ratio; canvas.height = H * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
-  function draw(t, clockTime) {
+  function draw(t) {
     ctx.clearRect(0, 0, W, H);
-    const mid = W / 2, y0 = H / 2, seconds = W < 700 ? 3.4 : 6, step = W < 700 ? 3 : 6, height = W < 700 ? .3 : .43;
-    const now = soft(t);
-    swell += (now - swell) * .16;
+    const room = H - 180, y0 = H / 2 + 6, edge = Math.min(80, Math.max(20, W * .05));
+    const r = Math.min(room * .26, W * .082), half = r * 1.46;
+    const left = edge + half, right = W - edge - half;
+    const pitch = Math.max(9, Math.min(19, W / 66)), thick = pitch * .6, tall = Math.min(room * .46, r * 1.7);
+    const heard = left + (right - left) * .7;
 
-    ctx.globalCompositeOperation = 'lighter';
-    const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    halo.addColorStop(0, `rgba(120,255,232,${.07 + swell * .15})`); halo.addColorStop(.4, `rgba(31,199,176,${.03 + swell * .06})`); halo.addColorStop(1, 'rgba(31,199,176,0)');
-    ctx.save(); ctx.translate(mid, y0); ctx.scale(W * .34, H * .46); ctx.fillStyle = halo; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
-
-    const ink = ctx.createLinearGradient(0, 0, W, 0);
-    ink.addColorStop(0, 'rgba(31,199,176,0)'); ink.addColorStop(.2, 'rgba(31,170,170,.34)'); ink.addColorStop(.44, 'rgba(110,240,220,.6)');
-    ink.addColorStop(.5, 'rgba(240,255,251,.95)'); ink.addColorStop(.57, 'rgba(98,226,214,.55)'); ink.addColorStop(.82, 'rgba(20,140,160,.26)'); ink.addColorStop(1, 'rgba(7,144,154,0)');
-    ctx.strokeStyle = ink;
-
-    // Shared across threads, so the recording is only read once per point.
-    const points = [];
-    for (let x = -step; x <= W + step; x += step) {
-      const u = (x - mid) / mid, heard = soft(t + u * seconds / 2);
-      const focus = Math.exp(-u * u * 7), settle = u < 0 ? .22 + .78 * Math.exp(u * 3.2) : .34 + .66 * Math.exp(-u * 1.5);
-      points.push([x, u, (heard * (.3 + .7 * focus) * settle + .018) * H * height]);
+    const bars = [];
+    for (let k = Math.ceil((t - (heard - left) / pitch * gap) / gap); ; k++) {
+      const x = heard + (k * gap - t) / gap * pitch;
+      if (x > right) break;
+      const age = t - k * gap, pop = age < 0 ? 0 : 1 - Math.exp(-7 * age) * Math.cos(15 * age);
+      const fit = .34 + .66 * ease((Math.min(x - left, right - x) - r * 1.1) / (r * 1.5));
+      const h = Math.max(thick / 2, soft(k * gap) * tall * fit * (.3 + .7 * pop));
+      bars.push([x, h, clamp(age * 9), clamp(1 - age * 2.2)]);
     }
-    for (let k = 0; k < threads; k++) {
-      const v = k / (threads - 1) * 2 - 1, drift = clockTime * (.5 + .16 * Math.sin(k * 1.7));
-      ctx.globalAlpha = .2 + .5 * (1 - Math.abs(v)) ** 1.6;
-      ctx.lineWidth = Math.abs(v) < .08 ? 1.7 : .9;
-      ctx.beginPath();
-      points.forEach(([x, u, a], i) => {
-        const bend = Math.sin(u * 9 + drift * 1.6 + v * 2.1) * .55 + Math.sin(u * 21 - drift * 2.3 + v * 3.4) * .3 + Math.sin(u * 3.1 + drift + k) * .15;
-        const y = y0 + a * (v * .72 + bend * (1 - Math.abs(v) * .35));
-        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-      });
-      ctx.stroke();
+    const ink = ctx.createLinearGradient(0, y0 - tall, 0, y0 + tall);
+    ink.addColorStop(0, '#b4f2e6'); ink.addColorStop(1, '#1fc7b0');
+    const drawBars = () => {
+      for (const [x, h, on, fresh] of bars) {
+        ctx.beginPath(); ctx.roundRect(x - thick / 2, y0 - h, thick, h * 2, thick / 2);
+        ctx.fillStyle = '#1b7f84'; ctx.globalAlpha = 1; ctx.fill();
+        if (on) { ctx.fillStyle = ink; ctx.globalAlpha = on; ctx.fill(); }
+        if (on && fresh) { ctx.fillStyle = '#fff'; ctx.globalAlpha = on * fresh; ctx.fill(); }
+      }
+      ctx.globalAlpha = 1;
+    };
+    drawBars();
+
+    for (const side of [-1, 1]) {
+      const x = side < 0 ? left : right, s = r / 264;
+      ctx.save();
+      ctx.translate(x, y0);
+      if (side < 0) ctx.rotate(Math.PI);
+      ctx.scale(s, s);
+      ctx.translate(-512, -440);
+
+      // The mark behind: clear glass, which enlarges the bars passing under it.
+      ctx.save(); ctx.translate(-244, 0); ctx.clip(MARK);
+      ctx.globalCompositeOperation = 'destination-out'; ctx.fill(MARK); ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#5fa9a8'; ctx.fill(MARK);
+      ctx.save();
+      const turn = side < 0 ? -1 : 1, lens = 1.28 / s;
+      ctx.translate(634, 440); ctx.scale(lens * turn, lens * turn);
+      ctx.translate(-(x - side * 122 * s), -y0); ctx.globalAlpha = 1; drawBars(); ctx.restore();
+      ctx.fillStyle = 'rgba(214,247,241,.5)'; ctx.fill(MARK);
+      // The front mark's shadow, kept crisp.
+      ctx.save(); ctx.translate(226, 10 * turn); ctx.fillStyle = 'rgba(4,70,76,.26)'; ctx.fill(MARK); ctx.restore();
+      rim(.95, turn); ctx.restore();
+
+      const face = ctx.createLinearGradient(0, turn > 0 ? 176 : 866, 0, turn > 0 ? 866 : 176);
+      face.addColorStop(0, '#fff'); face.addColorStop(1, '#c9f5ec');
+      ctx.save(); ctx.clip(MARK); ctx.fillStyle = face; ctx.fill(MARK); rim(1, turn); ctx.restore();
+      ctx.restore();
     }
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+  // Light from above catches the upper edge of each mark.
+  function rim(strength, turn) {
+    const light = ctx.createLinearGradient(0, turn > 0 ? 176 : 866, 0, turn > 0 ? 866 : 176);
+    light.addColorStop(0, `rgba(255,255,255,${strength})`); light.addColorStop(.45, 'rgba(255,255,255,0)'); light.addColorStop(1, `rgba(255,255,255,${strength * .6})`);
+    ctx.strokeStyle = light; ctx.lineWidth = 20; ctx.stroke(MARK);
   }
 
   /* The words: each appears at the moment it was spoken. */
@@ -96,12 +125,12 @@
 
   size();
   let playing = !still, inView = true, t = 0;
-  if (still) { swell = .7; draw(1.35, 2); } else {
+  if (still) { draw(1.35); } else {
     gsap.ticker.add((_, delta) => {
       if (!playing || !inView) return;
       t += Math.min(delta, 60) / 1000;
       if (t >= length + .6) { t = 0; shown = -1; }
-      draw(t, gsap.ticker.time); speak(Math.min(t, length));
+      draw(t); speak(Math.min(t, length));
     });
     new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(canvas);
     $('motion').onclick = e => {
@@ -110,7 +139,7 @@
       e.currentTarget.querySelector('span').textContent = playing ? 'Pause' : 'Play';
     };
   }
-  let resizing; addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { size(); if (still || !playing) draw(still ? 1.35 : t, 2); }, 120); });
+  let resizing; addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { size(); if (still || !playing) draw(still ? 1.35 : t); }, 120); });
 
   /* The first buttons start the download, then show how to install it. */
   document.querySelectorAll('[data-steps]').forEach(a => a.addEventListener('click', () => {
