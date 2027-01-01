@@ -6,22 +6,48 @@ struct WorkspaceView: View {
     let locate: () -> Void
 
     var body: some View {
-        GeometryReader { proxy in
-            let isWide = proxy.size.width >= 720
-            // One layout that changes direction, so resizing never resets the list or an edit in progress.
-            let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
-            layout {
-                if editor.document.media?.hasVideo == true, editor.playback.isLoaded, isWide || !hidesVideoWhileTyping {
-                    VideoSurface(player: editor.playback.player)
-                        .frame(width: isWide ? proxy.size.width * 0.42 : nil, height: isWide ? nil : proxy.size.height * 0.36)
-                        .accessibilityLabel("Video")
+        GeometryReader { outer in
+            let isBook = outer.fold.map { $0.height > $0.width } ?? false
+            GeometryReader { proxy in
+                let fold = proxy.fold
+                let shape = editor.playback.videoShape ?? 16 / 9
+                let stackedHeight = min((proxy.size.width - 32) / shape + 16, proxy.size.height * (shape > 1 ? 0.42 : 0.36))
+                let isWide = isBook || (fold == nil && proxy.size.width >= 720)
+                // One layout that changes direction, so resizing never resets the list or an edit in progress.
+                let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+                layout {
+                    if isBook || showsVideo(isWide: isWide) {
+                        VStack(spacing: 0) {
+                            if showsVideo(isWide: isWide) {
+                                // The view takes the video's own shape, so there are never black bars to fill.
+                                VideoSurface(player: editor.playback.player)
+                                    .aspectRatio(shape, contentMode: .fit)
+                                    .clipShape(.rect(cornerRadius: 12))
+                                    .opacity(editor.playback.videoShape == nil ? 0 : 1)
+                                    .padding(.horizontal, 16).padding(.vertical, 8)
+                                    .accessibilityLabel("Video")
+                            }
+                            // Beside the fold, playback stays on the page with the video it controls.
+                            if isBook { playbackBar }
+                        }
+                        .frame(width: isWide ? fold?.minX ?? proxy.size.width * 0.42 : nil, height: isWide ? nil : fold?.minY ?? stackedHeight)
+                        .frame(maxHeight: isWide ? .infinity : nil)
+                        // Nothing is placed in the fold itself.
+                        .padding(isWide ? .trailing : .bottom, fold.map { isWide ? $0.width : $0.height } ?? 0)
+                    }
+                    transcriptArea.frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                transcriptArea.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .safeAreaBar(edge: .bottom) { if !isBook { playbackBar } }
         }
-        .safeAreaBar(edge: .bottom) {
-            if editor.mediaIsMissing { missingMedia } else if editor.document.media?.peaks.isEmpty == false { TransportBar(editor: editor) }
-        }
+    }
+
+    private func showsVideo(isWide: Bool) -> Bool {
+        editor.document.media?.hasVideo == true && editor.playback.isLoaded && (isWide || !hidesVideoWhileTyping)
+    }
+
+    @ViewBuilder private var playbackBar: some View {
+        if editor.mediaIsMissing { missingMedia } else if editor.document.media?.peaks.isEmpty == false { TransportBar(editor: editor) }
     }
 
     /// The keyboard and a video leave a phone no room for the text being edited.
@@ -57,7 +83,7 @@ struct VideoSurface: NSViewRepresentable {
     func makeNSView(context: Context) -> AVPlayerView {
         let view = AVPlayerView()
         view.controlsStyle = .none
-        view.videoGravity = .resizeAspect
+        view.videoGravity = .resizeAspectFill
         view.player = player
         return view
     }
@@ -76,7 +102,7 @@ struct VideoSurface: UIViewRepresentable {
 
     func makeUIView(context: Context) -> Surface {
         let view = Surface()
-        view.backgroundColor = .black
+        view.playerLayer.videoGravity = .resizeAspectFill
         view.playerLayer.player = player
         return view
     }

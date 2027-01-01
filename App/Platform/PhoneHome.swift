@@ -185,6 +185,8 @@ struct PhoneHome: View {
     @State private var deleting: PhoneLibrary.Item?
     @State private var renaming: PhoneLibrary.Item?
     @State private var newName = ""
+    /// The space that keeps content on the left or right page when an iPhone Duo is held like a book.
+    @State private var pages: (left: CGFloat, right: CGFloat)?
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -193,6 +195,15 @@ struct PhoneHome: View {
                 .overlay {
                     if library.items.isEmpty {
                         ContentUnavailableView("No Transcripts", systemImage: "waveform", description: Text("Choose a video to turn its speech into text."))
+                            .padding(.leading, pages?.right ?? 0)
+                    }
+                }
+                .contentMargins(.trailing, pages?.left, for: .scrollContent)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.onChange(of: proxy.fold, initial: true) { _, fold in
+                            pages = fold.flatMap { $0.height > $0.width ? (proxy.size.width + proxy.safeAreaInsets.trailing - $0.minX + 16, $0.maxX) : nil }
+                        }
                     }
                 }
                 .navigationTitle("Transcript")
@@ -203,6 +214,7 @@ struct PhoneHome: View {
                         .controlSize(.large)
                         .frame(maxWidth: 420)
                         .padding(.horizontal, 24).padding(.vertical, 8)
+                        .padding(.leading, pages?.right ?? 0)
                 }
                 .navigationDestination(item: $library.current) { session in
                     TranscriptWindow(document: session.document, editor: session.editor)

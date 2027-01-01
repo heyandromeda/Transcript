@@ -29,8 +29,8 @@ targets:
         # The module can't share its name with the Transcript type.
         PRODUCT_MODULE_NAME: TranscriptApp
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "0.3.1"
-        CURRENT_PROJECT_VERSION: "4"
+        MARKETING_VERSION: "0.3.2"
+        CURRENT_PROJECT_VERSION: "5"
     entitlements: { path: App/Transcript.entitlements, properties: {
       com.apple.security.app-sandbox: true,
       com.apple.security.files.user-selected.read-write: true,
@@ -75,8 +75,8 @@ targets:
         PRODUCT_MODULE_NAME: TranscriptApp
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
-        MARKETING_VERSION: "0.3.1"
-        CURRENT_PROJECT_VERSION: "4"
+        MARKETING_VERSION: "0.3.2"
+        CURRENT_PROJECT_VERSION: "5"
         # The signing team is passed on the command line, so no personal ID is stored in the project.
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: Apple Development

@@ -13,3 +13,13 @@ import SwiftUI
     static func keepAwake(_ on: Bool) { UIApplication.shared.isIdleTimerDisabled = on }
     #endif
 }
+
+extension GeometryProxy {
+    /// Where a partly folded iPhone Duo bends. Nothing when it's closed or fully open, and on every other device.
+    var fold: CGRect? {
+        #if os(iOS)
+        if #available(iOS 27.1, *) { return reservedRegions(kind: .division).first?.frame }
+        #endif
+        return nil
+    }
+}

@@ -168,8 +168,8 @@ fun EditorScreen(model: AppModel, session: Session) {
             val shape = videoShape
             // The keyboard and a video leave no room for the text being edited.
             if (shape != null && !WindowInsets.isImeVisible) {
-                Box(Modifier.fillMaxWidth().heightIn(max = 260.dp).background(Color.Black), Alignment.Center) {
-                    AndroidView({ PlayerView(it).apply { useController = false; this.player = player } }, Modifier.aspectRatio(shape))
+                Box(Modifier.fillMaxWidth().heightIn(max = 260.dp), Alignment.Center) {
+                    AndroidView({ PlayerView(it).apply { useController = false; setShutterBackgroundColor(android.graphics.Color.TRANSPARENT); this.player = player } }, Modifier.aspectRatio(shape))
                 }
             }
             if (transcript.cues.isNotEmpty() && phase == Phase.Idle) {
