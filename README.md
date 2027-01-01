@@ -1,16 +1,35 @@
+<div align="center">
+
+<img src="Website/assets/icon.svg" width="96" alt="">
+
 # Transcript
 
-[heyandromeda.github.io/Transcript](https://heyandromeda.github.io/Transcript/)
-
 Turns video and audio into editable, timestamped text. Everything runs on your own device: no account, no subscription, nothing uploaded.
+
+**[Website](https://heyandromeda.github.io/Transcript/)** · **[Download for iPhone](https://heyandromeda.github.io/Transcript/iphone/)** · **[Android](https://heyandromeda.github.io/Transcript/android/)** · **[Mac](https://heyandromeda.github.io/Transcript/mac/)**
+
+<img src="Screenshots/hero.png" alt="Transcript on an iPhone Duo, a Mac and an Android phone. Your voice. Your words. Everywhere.">
+
+</div>
+
+## What it does
 
 - Keeps what was actually said, including fillers and repeated words
 - One sentence per line, with the current line highlighted during playback
 - Edit, split and merge lines, with undo and redo
 - Optional Autocorrect (off by default) removes “um” and accidental repeats and fixes missing capitals
+- Layouts for iPhone Duo and Android foldables, including half open
 - Exports plain text, Markdown, SRT and VTT
 
 The speech model is downloaded once, the first time you transcribe (about 630 MB for the default). After that it works offline.
+
+<img src="Screenshots/mac.png" alt="Transcript on a Mac, with the video on the left and the timed transcript on the right.">
+
+## Made for foldables
+
+Half open, the video and its controls stay on one side of the fold and the words on the other. You can fold or unfold while typing or playing.
+
+<img src="Screenshots/foldables.png" alt="Transcript on a half-open iPhone Duo and a half-open Android foldable.">
 
 ## Download
 
